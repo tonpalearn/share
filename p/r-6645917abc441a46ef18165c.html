@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จำลองแผนธุรกิจ 10 ขั้น</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.5"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F6F1E9;--card:#FFFCF8;--line:#E8DCD0;--ink:#2E1A23;--muted:#7A6168;--soft:#FBEFF3;--grid:rgba(58,30,42,.08);--pink:#E11653}
+:root[data-theme="dark"]{--bg:#1A0E14;--card:#26151D;--line:#45303A;--ink:#F6E9EE;--muted:#BFA6AF;--soft:#3A1E2A;--grid:rgba(255,255,255,.08);--pink:#FF5A8C}
+html,body{background:var(--bg);font-family:Prompt,sans-serif;color:var(--ink)}
+canvas{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body><div id="root"></div>
+<script>
+// ตัวคำนวณแผน (ใช้ร่วมกับหน้า HTML + ทดสอบด้วย node) · กติกาเดียวกับเด็ค v4 (26 พ.ย. 2569)
+const R = 3.23;                       // 1 PV ≈ 3.23 บาท (BV)
+const SILVER_BV = 150000 * R;         // 484,500
+const TABLE = [[150000, .21], [90000, .18], [55000, .15], [30000, .12], [15000, .09], [5000, .06], [2500, .03]];
+const pctOf = pv => { for (const [t, p] of TABLE) if (pv >= t) return p; return 0; };
+function emeraldPoints(bv) {          // คะแนนต่อขา จากยอดทั้งปีของขา
+  const T = [[625000, 4, 1e4], [1875000, 2, 1e4], [3125000, 1, 1e4], [15625000, 1, 1e5], [140625000, 1, 1e6], [Infinity, 1, 1e7]];
+  let p = 0, lo = 0;
+  for (const [hi, k, u] of T) { const seg = Math.max(0, Math.min(bv, hi) - lo); p += seg / u * k; lo = hi; if (bv <= hi) break; }
+  return p;
+}
+const UNIT_TIER = n => n >= 20 ? 500 : n >= 18 ? 400 : n >= 15 ? 300 : n >= 12 ? 200 : n >= 7 ? 100 : 0;
+const GAR = [ // ชื่อ, ขา FP, คะแนน, เพดานต่อขา, เงินประจำตำแหน่ง ปีแรก/ปีถัดไป
+  ["มงกุฎทูตสองผู้สถาปนา", 14, 100, 12, 6720000, 2218000], ["มงกุฎทูต", 14, 88, 12, 5760000, 1901000],
+  ["มงกุฎสองผู้สถาปนา", 12, 76, 12, 4800000, 1584000], ["มงกุฎ", 12, 64, 12, 3840000, 1267000],
+  ["ตรีเพชรสองผู้สถาปนา", 10, 52, 9, 2880000, 950000], ["ตรีเพชร", 10, 43, 9, 2160000, 713000],
+  ["เพชรคู่สองผู้สถาปนา", 8, 34, 9, 1680000, 554000], ["เพชรคู่", 8, 25, 9, 1200000, 396000],
+  ["เพชรบริหารสองผู้สถาปนา", 6, 16, 6, 960000, 320000], ["เพชรบริหาร", 6, 10, 6, 840000, 280000]];
+const FAA_T = [[150, 7.5], [125, 7], [105, 6.5], [90, 6], [75, 5], [60, 4.5], [45, 4], [35, 3], [27, 2.5], [20, 2]];
+
+const DEFAULTS = { legs: 6, legBV: 500000, ownPV: 150000, upline: true, q: 12, g2: 2, g3: 0, spend: 5000,
+  vEm: 20, vDi: 50, vUnit: 20, firstYear: true };
+
+function calc(o) {
+  const p = { ...DEFAULTS, ...o };
+  const N = Math.max(0, Math.round(p.legs)), ownBV = p.ownPV * R, q = p.q;
+  // ── รายเดือน
+  const silver = p.ownPV >= 150000 || (N >= 1 && p.ownPV >= 55000) || N >= 2;
+  const ownPct = silver ? .21 : pctOf(p.ownPV);
+  const own = ownBV * ownPct;
+  const leadOK = (N >= 1 && p.ownPV >= 55000) || N >= 2;
+  const leadGross = leadOK ? .06 * p.legBV * N : 0;
+  // หักการันตีให้อัพไลน์: อัพไลน์ต้องได้ 6% ของ 150,000 PV จากสายเรา
+  const guarantee = (p.upline && silver && leadOK) ? Math.max(0, .06 * SILVER_BV - .06 * ownBV) : 0;
+  const lead = Math.max(0, leadGross - guarantee);
+  const ruby = p.ownPV >= 300000 ? .02 * ownBV : 0;
+  const pearl = (silver && N >= 3) ? .01 * N * p.g2 * p.legBV : 0;
+  const monthFull = own + lead + ruby + pearl;                    // เดือนที่ขาทำ 21%
+  const monthAvg = own + ruby + (lead + pearl) * q / 12;          // เฉลี่ยทั้งปี
+  // ── รายปี
+  const legQual = q >= 6 ? N : 0;                                 // ขาที่ทำ 21% ≥ 6 เดือน
+  const ptsLeg = emeraldPoints(p.legBV * q);
+  const emPts = legQual >= 3 ? ptsLeg * legQual : 0;
+  const emerald = emPts * p.vEm;
+  const diamond = legQual >= 6 ? ptsLeg * legQual * p.vDi : 0;
+  const units = legQual >= 7 ? UNIT_TIER(legQual) * legQual * q : 0;
+  const exec = units * p.vUnit;
+  // ขา FP + คะแนน (นับแบบง่าย: หัวขา FP 1 · ขา 21% ชั้นถัดไป FP 1 / มรกต 1.5 / เพชร 3)
+  const fpLegs = q === 12 ? N : 0;
+  const g2val = p.g3 >= 6 ? 3 : p.g3 >= 3 ? 1.5 : 1;
+  const legPts = q === 12 ? 1 + p.g2 * g2val : 0;
+  let title = null;
+  for (const t of GAR) {
+    const pts = Math.min(legPts, t[3]) * fpLegs;
+    if (fpLegs >= t[1] && pts >= t[2]) { title = t; break; }
+  }
+  const cap = title ? title[3] : 6;
+  const faaPts = Math.min(legPts, cap) * fpLegs;
+  let mult = 0;
+  if (N >= 6 && fpLegs >= 4 && faaPts >= 20) for (const [a, m] of FAA_T) if (faaPts >= a) { mult = m; break; }
+  const faa = monthAvg * mult;
+  const cash = title ? (p.firstYear ? title[4] : title[5]) : 0;
+  const rank = title ? title[0] : legQual >= 6 ? (q === 12 ? "เพชรสองผู้สถาปนา" : "เพชร")
+    : legQual >= 3 ? (q === 12 ? "มรกตสองผู้สถาปนา" : "มรกต") : silver ? "เข็มเงิน / แพลตินัม" : "ยังไม่ถึงเข็มเงิน";
+  const parts = { own: own * 12, lead: lead * q, ruby: ruby * 12, pearl: pearl * q, emerald, diamond, exec, faa, cash };
+  const year = Object.values(parts).reduce((a, b) => a + b, 0);
+  const groupsBV = ownBV + N * p.legBV * (1 + p.g2 * (1 + p.g3));
+  const people = Math.round(groupsBV / p.spend);
+  return { p, N, silver, ownPct, own, leadOK, leadGross, guarantee, lead, ruby, pearl, monthFull, monthAvg,
+    ptsLeg, emPts, units, fpLegs, legPts, faaPts, mult, rank, title: title && title[0], parts, year, people, groupsBV };
+}
+
+// ── จำลองตามเวลา: เราชวน r คน/เดือน (12 เดือนแรก) · คนในทีมชวนต่อ d คน/เดือน · อยู่ต่อ keep
+function timeline({ months = 36, r = 1, sponsorMonths = 12, d = .3, keep = .6, spend = 5000, ownPV = 5000, legBV = 500000, upline = true, cap = 3000 }) {
+  const legs = []; const out = [];
+  for (let t = 1; t <= months; t++) {
+    const total = legs.reduce((a, L) => a + L.size, 0);
+    const room = Math.max(0, 1 - total / cap);                         // ตลาดอิ่มตัว: ยิ่งใกล้เพดานยิ่งโตช้า
+    for (const L of legs) L.size = L.size + L.size * d * keep * room;  // ทีมในขาชวนต่อ
+    if (t <= sponsorMonths) for (let i = 0; i < Math.round(r * t) - Math.round(r * (t - 1)); i++) legs.push({ size: 1 });
+    let N = 0, g2 = 0, nonBV = 0, diff = 0;
+    const ownBV = ownPV * R;
+    for (const L of legs) {
+      const bv = L.size * spend;
+      if (bv >= SILVER_BV) { N++; g2 += Math.floor((bv - legBV) / legBV) > 0 ? Math.floor((bv - legBV) / legBV) : 0; }
+      else nonBV += bv;
+    }
+    const groupPV = ownPV + nonBV / R;
+    const silver = groupPV >= 150000 || (N >= 1 && ownPV >= 55000) || N >= 2;
+    const pct = silver ? .21 : pctOf(groupPV);
+    for (const L of legs) { const bv = L.size * spend; if (bv < SILVER_BV) diff += (pct - pctOf(bv / R)) * bv; }
+    const c = calc({ legs: N, legBV, ownPV, upline, q: 12, g2: N ? g2 / N : 0, spend });
+    const own = ownBV * pct;
+    const month = own + diff + c.lead + c.pearl + c.ruby;
+    const people = Math.round(1 + legs.reduce((a, L) => a + L.size, 0));
+    out.push({ t, N, month, people });
+  }
+  return out;
+}
+if (typeof module !== "undefined" && module.exports) module.exports = { calc, timeline, emeraldPoints, pctOf, R, SILVER_BV, GAR, DEFAULTS };
+
+</script>
+<script>
+const { useState, useEffect, useRef, useMemo } = React;
+const fmt = (n) => Math.round(n).toLocaleString("th-TH");
+const fmtM = (n) => n >= 1e6 ? (n / 1e6).toLocaleString("th-TH", { maximumFractionDigits: 2 }) + " \u0E25\u0E49\u0E32\u0E19" : fmt(n);
+const COMP = [
+  ["own", "\u0E2A\u0E48\u0E27\u0E19\u0E25\u0E14 21% \u0E22\u0E2D\u0E14\u0E01\u0E25\u0E38\u0E48\u0E21\u0E40\u0E23\u0E32", "#3A1E2A"],
+  ["lead", "\u0E1C\u0E39\u0E49\u0E19\u0E33 6%", "#E11653"],
+  ["ruby", "\u0E17\u0E31\u0E1A\u0E17\u0E34\u0E21 2%", "#B5174B"],
+  ["pearl", "\u0E44\u0E02\u0E48\u0E21\u0E38\u0E01 1%", "#F29BB8"],
+  ["emerald", "\u0E21\u0E23\u0E01\u0E15 0.25%", "#1F8A5B"],
+  ["diamond", "\u0E40\u0E1E\u0E0A\u0E23 0.25%", "#2F6FB0"],
+  ["exec", "\u0E40\u0E1E\u0E0A\u0E23\u0E1A\u0E23\u0E34\u0E2B\u0E32\u0E23 0.25%", "#8E2453"],
+  ["faa", "FAA", "#E8A317"],
+  ["cash", "\u0E40\u0E07\u0E34\u0E19\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07", "#9B8790"]
+];
+function cssVar(n) {
+  return getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+}
+const markers = {
+  id: "markers",
+  afterDraw(chart, _a, opt) {
+    if (!opt || !opt.lines) return;
+    const { ctx, chartArea: a, scales: { x } } = chart;
+    ctx.save();
+    opt.lines.forEach(([val, label], li) => {
+      const px = x.getPixelForValue(val);
+      if (px < a.left || px > a.right) return;
+      ctx.strokeStyle = "rgba(225,22,83,.45)";
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, a.top);
+      ctx.lineTo(px, a.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#E11653";
+      ctx.font = "600 12px Prompt";
+      ctx.textAlign = "left";
+      ctx.fillText(label, px + 4, a.top + 14 + li * 16);
+    });
+    ctx.restore();
+  }
+};
+function ChartBox({ config, height = 420, theme }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const txt = cssVar("--muted"), grid = cssVar("--grid");
+    Chart.defaults.font.family = "Prompt, sans-serif";
+    Chart.defaults.color = txt;
+    let js = JSON.stringify({ ...config, plugins: void 0 });
+    if (theme) js = js.split("#3A1E2A").join("#E9D3DC").split("#111111").join("#FFFFFF");
+    const cfg = JSON.parse(js);
+    cfg.plugins = config.plugins || [];
+    if (config.options && config.options.plugins) cfg.options.plugins = { ...cfg.options.plugins, ...config.options.plugins };
+    for (const k of Object.keys(cfg.options.scales || {})) {
+      cfg.options.scales[k].grid = { color: grid, ...cfg.options.scales[k].grid || {} };
+    }
+    const tt = cfg.options.plugins.tooltip = cfg.options.plugins.tooltip || {};
+    tt.callbacks = { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y)}`, ...config.tooltipCallbacks || {} };
+    if (cfg.options.scales && cfg.options.scales.y) cfg.options.scales.y.ticks = { callback: (v) => fmtM(v) };
+    if (cfg.options.scales && cfg.options.scales.y2) cfg.options.scales.y2.ticks = { callback: (v) => fmt(v) };
+    cfg.options.animation = { duration: 350 };
+    if (window.innerWidth < 640) {
+      const lg = cfg.options.plugins.legend = cfg.options.plugins.legend || {};
+      lg.labels = { ...lg.labels || {}, boxWidth: 10, boxHeight: 10, padding: 8, font: { size: 11 } };
+    }
+    const ch = new Chart(ref.current, cfg);
+    return () => ch.destroy();
+  }, [JSON.stringify(config.data), JSON.stringify(config.options), theme]);
+  const h = window.innerWidth < 640 ? Math.min(height, 300) : height;
+  return /* @__PURE__ */ React.createElement("div", { style: { position: "relative", height: h, width: "100%", minWidth: 0 } }, /* @__PURE__ */ React.createElement("canvas", { ref }));
+}
+function Num({ label, value, set, min, max, step = 1, unit = "", hint }) {
+  return /* @__PURE__ */ React.createElement("label", { className: "block mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-[13px]" }, /* @__PURE__ */ React.createElement("span", { className: "text-[var(--ink)] font-medium" }, label), /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-[var(--pink)] tabular-nums" }, fmt(value), unit)), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "range",
+      min,
+      max,
+      step,
+      value,
+      onChange: (e) => set(+e.target.value),
+      className: "w-full accent-[#E11653] cursor-pointer",
+      "aria-label": label
+    }
+  ), hint && /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-[var(--muted)] leading-snug" }, hint));
+}
+function Toggle({ label, on, set }) {
+  return /* @__PURE__ */ React.createElement("button", { onClick: () => set(!on), className: `flex items-center justify-between w-full text-[13px] py-1.5 cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 ring-[#E11653] rounded` }, /* @__PURE__ */ React.createElement("span", { className: "text-[var(--ink)]" }, label), /* @__PURE__ */ React.createElement("span", { className: `w-10 h-5 rounded-full relative transition-colors duration-200 ${on ? "bg-[#E11653]" : "bg-[var(--line)]"}` }, /* @__PURE__ */ React.createElement("span", { className: `absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all duration-200 ${on ? "left-5" : "left-0.5"}` })));
+}
+const Card = ({ children, className = "" }) => /* @__PURE__ */ React.createElement("div", { className: `bg-[var(--card)] border border-[var(--line)] rounded-2xl shadow-sm ${className}` }, children);
+const Insight = ({ children }) => /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-xl bg-[var(--soft)] px-4 py-3 text-[14px] leading-relaxed text-[var(--ink)]" }, "\u{1F4A1} ", children);
+function stackDatasets(rows, on) {
+  return COMP.filter(([k]) => on[k]).map(([k, l, c]) => ({
+    label: l,
+    data: rows.map((r) => r.c.parts[k]),
+    backgroundColor: c + "CC",
+    borderColor: c,
+    fill: true,
+    pointRadius: 0,
+    tension: 0,
+    stack: "s",
+    borderWidth: 1,
+    ...k === "cash" ? { borderDash: [5, 4], backgroundColor: c + "55" } : {}
+  }));
+}
+const sumOn = (c, on) => COMP.reduce((a, [k]) => a + (on[k] ? c.parts[k] : 0), 0);
+function Tab1({ P, on, theme }) {
+  const rows = useMemo(() => Array.from({ length: 21 }, (_, n) => ({ n, c: calc({ ...P, legs: n }) })), [P]);
+  const y0 = sumOn(rows[0].c, on), y1 = sumOn(rows[1].c, on);
+  const linear = rows.map((r) => y0 + (y1 - y0) * r.n);
+  const r6 = rows[6], r12 = rows[12];
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(ChartBox, { theme, config: {
+    type: "line",
+    data: {
+      labels: rows.map((r) => r.n),
+      datasets: [
+        ...stackDatasets(rows, on),
+        { label: "\u0E16\u0E49\u0E32\u0E04\u0E34\u0E14\u0E41\u0E1A\u0E1A\u0E1A\u0E31\u0E0D\u0E0D\u0E31\u0E15\u0E34\u0E44\u0E15\u0E23\u0E22\u0E32\u0E07\u0E04\u0E4C", data: linear, borderColor: "#111111", borderDash: [10, 6], borderWidth: 3, fill: false, pointRadius: 0, stack: "lin", order: -2 },
+        { label: "\u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21 (\u0E41\u0E01\u0E19\u0E02\u0E27\u0E32)", data: rows.map((r) => r.c.people), borderColor: "#9B8790", borderDash: [2, 4], borderWidth: 2, fill: false, pointRadius: 0, yAxisID: "y2", stack: "p", order: -1 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { title: { display: true, text: "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E02\u0E32 21%" } },
+        y: { stacked: true, title: { display: true, text: "\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E1B\u0E35 (\u0E1A\u0E32\u0E17)" } },
+        y2: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "\u0E04\u0E19" } }
+      },
+      plugins: { legend: { position: "bottom" }, markers: { lines: [[3, "3 \u0E02\u0E32 \xB7 \u0E21\u0E23\u0E01\u0E15 \u0E44\u0E02\u0E48\u0E21\u0E38\u0E01"], [6, "6 \u0E02\u0E32 \xB7 \u0E40\u0E1E\u0E0A\u0E23"], [7, "7 \u0E02\u0E32 \xB7 \u0E40\u0E1E\u0E0A\u0E23\u0E1A\u0E23\u0E34\u0E2B\u0E32\u0E23"]] } }
+    },
+    plugins: [markers]
+  } }), /* @__PURE__ */ React.createElement(Insight, null, "\u0E02\u0E32\u0E41\u0E23\u0E01\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E23\u0E32\u0E27 ", /* @__PURE__ */ React.createElement("b", null, fmt(y1 - y0)), " \u0E1A\u0E32\u0E17/\u0E1B\u0E35 \xB7 \u0E16\u0E49\u0E32\u0E04\u0E34\u0E14\u0E41\u0E1A\u0E1A\u0E1A\u0E31\u0E0D\u0E0D\u0E31\u0E15\u0E34\u0E44\u0E15\u0E23\u0E22\u0E32\u0E07\u0E04\u0E4C 6 \u0E02\u0E32\u0E08\u0E30\u0E44\u0E14\u0E49 ", fmtM(linear[6]), " \u0E41\u0E15\u0E48\u0E08\u0E23\u0E34\u0E07\u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmtM(sumOn(r6.c, on))), " \u0E41\u0E25\u0E30 12 \u0E02\u0E32\u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmtM(sumOn(r12.c, on))), " (\u0E40\u0E2A\u0E49\u0E19\u0E1B\u0E23\u0E30\u0E44\u0E14\u0E49 ", fmtM(linear[12]), ") \xB7 \u0E40\u0E2A\u0E49\u0E19\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E15\u0E23\u0E07\u0E08\u0E38\u0E14\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E01\u0E49\u0E2D\u0E19\u0E40\u0E07\u0E34\u0E19\u0E43\u0E2B\u0E21\u0E48 \xB7 \u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21\u0E01\u0E47\u0E42\u0E15\u0E15\u0E32\u0E21\u0E14\u0E49\u0E27\u0E22"));
+}
+function Tab2({ P, on, theme }) {
+  const rows = useMemo(() => Array.from({ length: 21 }, (_, n) => ({ n, c: calc({ ...P, legs: n }) })), [P]);
+  const tot = rows.map((r) => sumOn(r.c, on));
+  const marg = tot.map((v, i) => i ? v - tot[i - 1] : 0).slice(1);
+  const avg = tot.slice(1).map((v, i) => (v - tot[0]) / (i + 1));
+  const best = marg.indexOf(Math.max(...marg)) + 1;
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(ChartBox, { theme, config: {
+    type: "bar",
+    data: {
+      labels: rows.slice(1).map((r) => "\u0E02\u0E32 " + r.n),
+      datasets: [
+        { type: "bar", label: "\u0E40\u0E07\u0E34\u0E19\u0E17\u0E35\u0E48\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01\u0E02\u0E32\u0E19\u0E35\u0E49 (\u0E1A\u0E32\u0E17/\u0E1B\u0E35)", data: marg, backgroundColor: marg.map((_, i) => i + 1 === best ? "#E11653" : "#F3D6E0"), borderRadius: 6 },
+        { type: "line", label: "\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E15\u0E48\u0E2D\u0E02\u0E32", data: avg, borderColor: "#3A1E2A", borderWidth: 2, pointRadius: 2, tension: 0.2 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { x: {}, y: { title: { display: true, text: "\u0E1A\u0E32\u0E17/\u0E1B\u0E35" } } },
+      plugins: { legend: { position: "bottom" } }
+    }
+  } }), /* @__PURE__ */ React.createElement(Insight, null, "\u0E02\u0E32\u0E41\u0E23\u0E01\u0E40\u0E1E\u0E34\u0E48\u0E21 ", /* @__PURE__ */ React.createElement("b", null, fmt(marg[0])), " \u0E1A\u0E32\u0E17/\u0E1B\u0E35 \xB7 \u0E02\u0E32\u0E17\u0E35\u0E48 ", best, " \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E21\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14 ", /* @__PURE__ */ React.createElement("b", null, fmt(marg[best - 1])), " \u0E1A\u0E32\u0E17/\u0E1B\u0E35 (", (marg[best - 1] / Math.max(1, marg[0])).toFixed(1), " \u0E40\u0E17\u0E48\u0E32\u0E02\u0E2D\u0E07\u0E02\u0E32\u0E41\u0E23\u0E01) \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E32\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E01\u0E49\u0E2D\u0E19\u0E40\u0E07\u0E34\u0E19\u0E43\u0E2B\u0E21\u0E48 \xB7 \u0E2A\u0E48\u0E27\u0E19\u0E40\u0E2A\u0E49\u0E19\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E15\u0E48\u0E2D\u0E02\u0E32\u0E01\u0E47\u0E44\u0E15\u0E48\u0E02\u0E36\u0E49\u0E19\u0E15\u0E32\u0E21\u0E08\u0E33\u0E19\u0E27\u0E19\u0E02\u0E32"));
+}
+function Tab3({ P, on, theme }) {
+  const xs = [4, 8, 12, 16, 20, 24];
+  const S = [
+    ["\u0E01\u0E27\u0E49\u0E32\u0E07\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E14\u0E35\u0E22\u0E27 \xB7 \u0E17\u0E38\u0E01\u0E01\u0E25\u0E38\u0E48\u0E21\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E32\u0E15\u0E23\u0E07", (T) => ({ legs: T, g2: 0, g3: 0 }), "#E11653"],
+    ["\u0E2A\u0E21\u0E14\u0E38\u0E25 \xB7 \u0E02\u0E32\u0E25\u0E30 1 \u0E01\u0E25\u0E38\u0E48\u0E21\u0E0B\u0E49\u0E2D\u0E19", (T) => ({ legs: T / 2, g2: 1, g3: 0 }), "#3A1E2A"],
+    ["\u0E25\u0E36\u0E01 \xB7 \u0E02\u0E32\u0E25\u0E30 3 \u0E01\u0E25\u0E38\u0E48\u0E21\u0E0B\u0E49\u0E2D\u0E19", (T) => ({ legs: T / 4, g2: 3, g3: 0 }), "#1F8A5B"]
+  ];
+  const data = S.map(([l, f, c]) => ({ label: l, data: xs.map((T) => sumOn(calc({ ...P, ...f(T) }), on)), borderColor: c, backgroundColor: c, borderWidth: 3, tension: 0.15 }));
+  const at12 = S.map(([l, f]) => [l, calc({ ...P, ...f(12) })]);
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(ChartBox, { theme, config: {
+    type: "line",
+    data: { labels: xs, datasets: data },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: { x: { title: { display: true, text: "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21 21% \u0E43\u0E19\u0E2D\u0E07\u0E04\u0E4C\u0E01\u0E23\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 (\u0E04\u0E19\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19)" } }, y: { title: { display: true, text: "\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E1B\u0E35" } } },
+      plugins: { legend: { position: "bottom" } }
+    }
+  } }), /* @__PURE__ */ React.createElement("div", { className: "grid md:grid-cols-3 gap-3 mt-3" }, at12.map(([l, c]) => /* @__PURE__ */ React.createElement(Card, { key: l, className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-[13px] text-[var(--muted)]" }, "\u0E17\u0E35\u0E48 12 \u0E01\u0E25\u0E38\u0E48\u0E21 \xB7 ", l), /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-[var(--pink)] tabular-nums" }, fmtM(sumOn(c, on))), /* @__PURE__ */ React.createElement("div", { className: "text-[12px] text-[var(--muted)]" }, "\u0E02\u0E32\u0E15\u0E23\u0E07 ", c.N, " \xB7 \u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07 ", c.rank, " \xB7 \u0E04\u0E30\u0E41\u0E19\u0E19 FAA ", c.faaPts, " \xB7 \u0E44\u0E02\u0E48\u0E21\u0E38\u0E01/\u0E40\u0E14\u0E37\u0E2D\u0E19 ", fmt(c.pearl))))), /* @__PURE__ */ React.createElement(Insight, null, "\u0E04\u0E19\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E08\u0E31\u0E14\u0E15\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19 \u0E40\u0E07\u0E34\u0E19\u0E15\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19 \xB7 \u0E02\u0E32\u0E15\u0E23\u0E07\u0E21\u0E32\u0E01\u0E44\u0E14\u0E49 6% \u0E17\u0E38\u0E01\u0E02\u0E32 \xB7 \u0E02\u0E32\u0E17\u0E35\u0E48\u0E21\u0E35\u0E01\u0E25\u0E38\u0E48\u0E21\u0E0B\u0E49\u0E2D\u0E19\u0E44\u0E14\u0E49\u0E44\u0E02\u0E48\u0E21\u0E38\u0E01 1% \u0E41\u0E25\u0E30\u0E04\u0E30\u0E41\u0E19\u0E19 FAA \u0E40\u0E1E\u0E34\u0E48\u0E21 \xB7 \u0E02\u0E2D\u0E07\u0E08\u0E23\u0E34\u0E07\u0E15\u0E49\u0E2D\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E17\u0E31\u0E49\u0E07\u0E01\u0E27\u0E49\u0E32\u0E07\u0E41\u0E25\u0E30\u0E25\u0E36\u0E01\u0E04\u0E39\u0E48\u0E01\u0E31\u0E19 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E02\u0E32\u0E15\u0E23\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E21\u0E32\u0E08\u0E32\u0E01\u0E40\u0E23\u0E32\u0E04\u0E19\u0E40\u0E14\u0E35\u0E22\u0E27"));
+}
+function Tab4({ P, theme }) {
+  const [A, setA] = useState({ r: 1, d: 0.3, keep: 0.6, ownPV: 5e3 });
+  const [B, setB] = useState({ r: 2, d: 0.3, keep: 0.6, ownPV: 5e3 });
+  const [cap, setCap] = useState(3e3);
+  const run = (s) => timeline({ ...s, spend: P.spend, legBV: P.legBV, upline: P.upline, cap, months: 36 });
+  const a = useMemo(() => run(A), [A, P, cap]), b = useMemo(() => run(B), [B, P, cap]);
+  const Ctl = ({ s, set, name, color }) => /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold mb-2", style: { color } }, name), /* @__PURE__ */ React.createElement(Num, { label: "\u0E40\u0E23\u0E32\u0E0A\u0E27\u0E19\u0E04\u0E19\u0E43\u0E2B\u0E21\u0E48\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19 (12 \u0E40\u0E14\u0E37\u0E2D\u0E19\u0E41\u0E23\u0E01)", value: s.r, set: (v) => set({ ...s, r: v }), min: 0, max: 5, step: 0.5, unit: " \u0E04\u0E19" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21\u0E0A\u0E27\u0E19\u0E15\u0E48\u0E2D \u0E15\u0E48\u0E2D\u0E04\u0E19 \u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19", value: s.d * 100, set: (v) => set({ ...s, d: v / 100 }), min: 5, max: 100, step: 5, unit: "%", hint: "30% = 10 \u0E04\u0E19\u0E0A\u0E27\u0E19\u0E44\u0E14\u0E49 3 \u0E04\u0E19\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E04\u0E19\u0E17\u0E35\u0E48\u0E17\u0E33\u0E15\u0E48\u0E2D\u0E08\u0E23\u0E34\u0E07", value: s.keep * 100, set: (v) => set({ ...s, keep: v / 100 }), min: 10, max: 100, step: 5, unit: "%" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E22\u0E2D\u0E14\u0E02\u0E2D\u0E07\u0E40\u0E23\u0E32\u0E40\u0E2D\u0E07", value: s.ownPV, set: (v) => set({ ...s, ownPV: v }), min: 0, max: 15e4, step: 5e3, unit: " PV" }));
+  const lastA = a[a.length - 1], lastB = b[b.length - 1];
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(ChartBox, { theme, config: {
+    type: "line",
+    data: {
+      labels: a.map((x) => x.t),
+      datasets: [
+        { label: "A \xB7 \u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19", data: a.map((x) => x.month), borderColor: "#E11653", borderWidth: 3, pointRadius: 0, tension: 0.2 },
+        { label: "B \xB7 \u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19", data: b.map((x) => x.month), borderColor: "#3A1E2A", borderWidth: 3, pointRadius: 0, tension: 0.2 },
+        { label: "A \xB7 \u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21 (\u0E41\u0E01\u0E19\u0E02\u0E27\u0E32)", data: a.map((x) => x.people), borderColor: "#E11653", borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, yAxisID: "y2" },
+        { label: "B \xB7 \u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21 (\u0E41\u0E01\u0E19\u0E02\u0E27\u0E32)", data: b.map((x) => x.people), borderColor: "#3A1E2A", borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, yAxisID: "y2" }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { title: { display: true, text: "\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E17\u0E35\u0E48" } },
+        y: { title: { display: true, text: "\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19 (\u0E1A\u0E32\u0E17)" } },
+        y2: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "\u0E04\u0E19" } }
+      },
+      plugins: { legend: { position: "bottom" } }
+    }
+  }, height: 380 }), /* @__PURE__ */ React.createElement("div", { className: "grid md:grid-cols-3 gap-3 mt-3" }, /* @__PURE__ */ React.createElement(Ctl, { s: A, set: setA, name: "\u0E41\u0E1C\u0E19 A", color: "#E11653" }), /* @__PURE__ */ React.createElement(Ctl, { s: B, set: setB, name: "\u0E41\u0E1C\u0E19 B", color: "#3A1E2A" }), /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold mb-2 text-[var(--ink)]" }, "\u0E15\u0E25\u0E32\u0E14"), /* @__PURE__ */ React.createElement(Num, { label: "\u0E40\u0E1E\u0E14\u0E32\u0E19\u0E04\u0E19\u0E17\u0E31\u0E49\u0E07\u0E2D\u0E07\u0E04\u0E4C\u0E01\u0E23", value: cap, set: setCap, min: 500, max: 2e4, step: 500, unit: " \u0E04\u0E19", hint: "\u0E22\u0E34\u0E48\u0E07\u0E43\u0E01\u0E25\u0E49\u0E40\u0E1E\u0E14\u0E32\u0E19 \u0E22\u0E34\u0E48\u0E07\u0E0A\u0E27\u0E19\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E22\u0E32\u0E01" }), /* @__PURE__ */ React.createElement("div", { className: "text-[13px] leading-relaxed text-[var(--ink)] mt-2" }, "\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E17\u0E35\u0E48 36", /* @__PURE__ */ React.createElement("br", null), "A: ", /* @__PURE__ */ React.createElement("b", null, fmt(lastA.month)), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19 \xB7 \u0E02\u0E32 21% ", lastA.N, " \xB7 ", fmt(lastA.people), " \u0E04\u0E19", /* @__PURE__ */ React.createElement("br", null), "B: ", /* @__PURE__ */ React.createElement("b", null, fmt(lastB.month)), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19 \xB7 \u0E02\u0E32 21% ", lastB.N, " \xB7 ", fmt(lastB.people), " \u0E04\u0E19"))), /* @__PURE__ */ React.createElement(Insight, null, "\u0E0A\u0E48\u0E27\u0E07\u0E41\u0E23\u0E01\u0E40\u0E2A\u0E49\u0E19\u0E41\u0E1A\u0E19\u0E40\u0E1E\u0E23\u0E32\u0E30\u0E17\u0E35\u0E21\u0E22\u0E31\u0E07\u0E40\u0E25\u0E47\u0E01 \u0E1E\u0E2D\u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21\u0E40\u0E23\u0E34\u0E48\u0E21\u0E0A\u0E27\u0E19\u0E15\u0E48\u0E2D \u0E40\u0E2A\u0E49\u0E19\u0E08\u0E30\u0E07\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19 \xB7 \u0E15\u0E31\u0E27\u0E17\u0E35\u0E48\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E40\u0E2A\u0E49\u0E19\u0E0A\u0E31\u0E19\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E04\u0E37\u0E2D \u201C\u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21\u0E0A\u0E27\u0E19\u0E15\u0E48\u0E2D\u201D \u0E01\u0E31\u0E1A \u201C\u0E04\u0E19\u0E17\u0E35\u0E48\u0E17\u0E33\u0E15\u0E48\u0E2D\u0E08\u0E23\u0E34\u0E07\u201D \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E41\u0E04\u0E48\u0E15\u0E31\u0E27\u0E40\u0E23\u0E32\u0E0A\u0E27\u0E19\u0E40\u0E22\u0E2D\u0E30 \xB7 \u0E25\u0E2D\u0E07\u0E15\u0E31\u0E49\u0E07 B \u0E43\u0E2B\u0E49\u0E40\u0E23\u0E32\u0E0A\u0E27\u0E19\u0E40\u0E17\u0E48\u0E32 A \u0E41\u0E15\u0E48\u0E17\u0E35\u0E21\u0E0A\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E21\u0E32\u0E01\u0E02\u0E36\u0E49\u0E19\u0E14\u0E39"));
+}
+function Tab5({ P, on, theme }) {
+  const qs = [6, 7, 8, 9, 10, 11, 12], Ns = [[6, "#E11653"], [8, "#3A1E2A"], [10, "#1F8A5B"]];
+  const ds = Ns.map(([n, c]) => ({ label: `${n} \u0E02\u0E32`, data: qs.map((q) => sumOn(calc({ ...P, legs: n, q }), on)), borderColor: c, backgroundColor: c, borderWidth: 3, stepped: false, tension: 0 }));
+  const a = calc({ ...P, legs: 8, q: 11 }), b = calc({ ...P, legs: 8, q: 12 });
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(ChartBox, { theme, config: {
+    type: "line",
+    data: { labels: qs.map((q) => q + " \u0E40\u0E14\u0E37\u0E2D\u0E19"), datasets: ds },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: { x: { title: { display: true, text: "\u0E02\u0E32\u0E17\u0E33 21% \u0E01\u0E35\u0E48\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E43\u0E19\u0E1B\u0E35" } }, y: { title: { display: true, text: "\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E1B\u0E35" } } },
+      plugins: { legend: { position: "bottom" } }
+    }
+  } }), /* @__PURE__ */ React.createElement(Insight, null, "8 \u0E02\u0E32\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \u0E17\u0E33 11 \u0E40\u0E14\u0E37\u0E2D\u0E19\u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmtM(sumOn(a, on))), " (", a.rank, ") \xB7 \u0E17\u0E33\u0E04\u0E23\u0E1A 12 \u0E40\u0E14\u0E37\u0E2D\u0E19\u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmtM(sumOn(b, on))), " (", b.rank, ") \xB7 \u0E40\u0E14\u0E37\u0E2D\u0E19\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E40\u0E14\u0E35\u0E22\u0E27\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E02\u0E32\u0E18\u0E23\u0E23\u0E21\u0E14\u0E32\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E32 FP \u0E08\u0E36\u0E07\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07 \u0E40\u0E07\u0E34\u0E19\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07 \u0E41\u0E25\u0E30 FAA"));
+}
+function Tab6({ P, theme }) {
+  const xs = Array.from({ length: 61 }, (_, i) => i * 5e3);
+  const Ns = [[0, "#9B8790"], [1, "#E11653"], [2, "#3A1E2A"], [3, "#1F8A5B"]];
+  const ds = Ns.map(([n, c]) => ({ label: n ? `\u0E21\u0E35\u0E02\u0E32 21% ${n} \u0E02\u0E32` : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E32 21%", data: xs.map((v) => calc({ ...P, legs: n, ownPV: v }).monthFull), borderColor: c, borderWidth: 3, pointRadius: 0, stepped: false, tension: 0 }));
+  const g = (v) => calc({ ...P, legs: 1, ownPV: v });
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(ChartBox, { theme, config: {
+    type: "line",
+    data: { labels: xs, datasets: ds },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: { x: { type: "linear", title: { display: true, text: "\u0E22\u0E2D\u0E14\u0E01\u0E25\u0E38\u0E48\u0E21\u0E02\u0E2D\u0E07\u0E40\u0E23\u0E32\u0E40\u0E2D\u0E07 (PV)" }, ticks: { callback: (v) => fmt(v) } }, y: { title: { display: true, text: "\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19" } } },
+      plugins: { legend: { position: "bottom" }, markers: { lines: [[55e3, "55,000 PV"], [15e4, "150,000 PV"], [3e5, "300,000 \xB7 \u0E17\u0E31\u0E1A\u0E17\u0E34\u0E21"]] } }
+    },
+    plugins: [markers]
+  } }), /* @__PURE__ */ React.createElement(Insight, null, "\u0E21\u0E35\u0E02\u0E32 21% 1 \u0E02\u0E32: \u0E22\u0E2D\u0E14\u0E40\u0E23\u0E32 0 \u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmt(g(0).monthFull)), " \xB7 50,000 PV \u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmt(g(5e4).monthFull)), " \xB7 55,000 PV \u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmt(g(55e3).monthFull)), " \xB7 150,000 PV \u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmt(g(15e4).monthFull)), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19 \xB7 \u0E44\u0E21\u0E48\u0E17\u0E33 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \xB7 \u0E16\u0E36\u0E07 55,000 \u0E44\u0E14\u0E49 6% \u0E41\u0E15\u0E48\u0E16\u0E39\u0E01\u0E2B\u0E31\u0E01\u0E01\u0E32\u0E23\u0E31\u0E19\u0E15\u0E35\u0E43\u0E2B\u0E49\u0E2D\u0E31\u0E1E\u0E44\u0E25\u0E19\u0E4C \xB7 \u0E16\u0E36\u0E07 150,000 \u0E44\u0E14\u0E49 6% \u0E40\u0E15\u0E47\u0E21 ", P.upline ? "" : "(\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E1B\u0E34\u0E14\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E31\u0E1E\u0E44\u0E25\u0E19\u0E4C\u0E2D\u0E22\u0E39\u0E48)"));
+}
+function Tab7({ P, on, theme }) {
+  const [total, setTotal] = useState(6e6);
+  const max = Math.min(20, Math.floor(total / SILVER_BV));
+  const ks = Array.from({ length: max }, (_, i) => i + 1);
+  const rows = ks.map((k) => calc({ ...P, legs: k, legBV: total / k, g2: 0, g3: 0 }));
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(Num, { label: "\u0E22\u0E2D\u0E14\u0E17\u0E31\u0E49\u0E07\u0E2D\u0E07\u0E04\u0E4C\u0E01\u0E23\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19 (\u0E1A\u0E32\u0E17) \u0E41\u0E1A\u0E48\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E35\u0E48\u0E02\u0E32\u0E01\u0E47\u0E44\u0E14\u0E49", value: total, set: setTotal, min: 1e6, max: 12e6, step: 5e5 }), /* @__PURE__ */ React.createElement(ChartBox, { theme, config: {
+    type: "line",
+    data: {
+      labels: ks.map((k) => k + " \u0E02\u0E32"),
+      datasets: [
+        { label: "\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E1B\u0E35", data: rows.map((c) => sumOn(c, on)), borderColor: "#E11653", backgroundColor: "#E1165333", fill: true, borderWidth: 3, pointRadius: 3 },
+        { label: "\u0E1C\u0E39\u0E49\u0E19\u0E33 6% \u0E15\u0E48\u0E2D\u0E1B\u0E35 (\u0E40\u0E17\u0E48\u0E32\u0E40\u0E14\u0E34\u0E21\u0E17\u0E38\u0E01\u0E41\u0E1A\u0E1A)", data: rows.map((c) => c.parts.lead), borderColor: "#3A1E2A", borderDash: [6, 5], borderWidth: 2, pointRadius: 0 },
+        { label: "\u0E04\u0E30\u0E41\u0E19\u0E19\u0E21\u0E23\u0E01\u0E15\u0E23\u0E27\u0E21 (\u0E41\u0E01\u0E19\u0E02\u0E27\u0E32)", data: rows.map((c) => c.emPts), borderColor: "#1F8A5B", borderWidth: 2, pointRadius: 0, yAxisID: "y2" }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { title: { display: true, text: "\u0E22\u0E2D\u0E14\u0E40\u0E17\u0E48\u0E32\u0E40\u0E14\u0E34\u0E21 \u0E41\u0E1A\u0E48\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E35\u0E48\u0E02\u0E32 (\u0E02\u0E32\u0E25\u0E30\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22 484,500 \u0E1A\u0E32\u0E17)" } },
+        y: { title: { display: true, text: "\u0E1A\u0E32\u0E17/\u0E1B\u0E35" } },
+        y2: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "\u0E04\u0E30\u0E41\u0E19\u0E19" } }
+      },
+      plugins: { legend: { position: "bottom" }, markers: { lines: [[2, "3 \u0E02\u0E32"], [5, "6 \u0E02\u0E32"], [6, "7 \u0E02\u0E32"]] } }
+    },
+    plugins: [markers]
+  } }), /* @__PURE__ */ React.createElement(Insight, null, "\u0E22\u0E2D\u0E14\u0E23\u0E27\u0E21 ", fmtM(total), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19 \xB7 1 \u0E02\u0E32\u0E43\u0E2B\u0E0D\u0E48\u0E44\u0E14\u0E49 ", fmtM(sumOn(rows[0], on)), "/\u0E1B\u0E35 \xB7 ", max, " \u0E02\u0E32\u0E44\u0E14\u0E49 ", /* @__PURE__ */ React.createElement("b", null, fmtM(sumOn(rows[max - 1], on))), "/\u0E1B\u0E35 \xB7 6% \u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19\u0E17\u0E38\u0E01\u0E41\u0E1A\u0E1A \u0E41\u0E15\u0E48\u0E04\u0E30\u0E41\u0E19\u0E19\u0E21\u0E23\u0E01\u0E15/\u0E40\u0E1E\u0E0A\u0E23\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E31\u0E49\u0E19\u0E1A\u0E31\u0E19\u0E44\u0E14 (\u0E02\u0E32\u0E40\u0E25\u0E47\u0E01\u0E44\u0E14\u0E49\u0E04\u0E30\u0E41\u0E19\u0E19\u0E15\u0E48\u0E2D\u0E1A\u0E32\u0E17\u0E2A\u0E39\u0E07\u0E01\u0E27\u0E48\u0E32) \u0E41\u0E25\u0E30\u0E08\u0E33\u0E19\u0E27\u0E19\u0E02\u0E32\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E1E\u0E0A\u0E23/\u0E40\u0E1E\u0E0A\u0E23\u0E1A\u0E23\u0E34\u0E2B\u0E32\u0E23"));
+}
+function Tab8({ P, on, theme }) {
+  const [target, setTarget] = useState(1e5);
+  const all = useMemo(() => Array.from({ length: 41 }, (_, n) => ({ n, c: calc({ ...P, legs: n }) })), [P]);
+  const hit = all.find((r) => r.c.monthFull >= target);
+  const hitY = all.find((r) => sumOn(r.c, on) / 12 >= target);
+  const far = Math.max(hit ? hit.n : 0, hitY ? hitY.n : 0, hit || hitY ? 0 : 30);
+  const maxN = Math.min(40, Math.max(8, far + 4));
+  const rows = all.slice(0, maxN + 1);
+  const lines = [];
+  if (hit) lines.push([hit.n, `\u0E23\u0E32\u0E22\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E16\u0E36\u0E07\u0E40\u0E1B\u0E49\u0E32 \xB7 ${hit.n} \u0E02\u0E32`]);
+  if (hitY && (!hit || hitY.n !== hit.n)) lines.push([hitY.n, `\u0E23\u0E27\u0E21\u0E23\u0E32\u0E22\u0E1B\u0E35\u0E16\u0E36\u0E07\u0E40\u0E1B\u0E49\u0E32 \xB7 ${hitY.n} \u0E02\u0E32`]);
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(Num, { label: "\u0E40\u0E1B\u0E49\u0E32\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19 (\u0E1A\u0E32\u0E17)", value: target, set: setTarget, min: 1e4, max: 1e6, step: 1e4 }), /* @__PURE__ */ React.createElement("div", { className: "grid md:grid-cols-2 gap-3 mb-3" }, /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-[13px] text-[var(--muted)]" }, "\u0E19\u0E31\u0E1A\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E40\u0E07\u0E34\u0E19\u0E23\u0E32\u0E22\u0E40\u0E14\u0E37\u0E2D\u0E19 (\u0E2A\u0E48\u0E27\u0E19\u0E25\u0E14 + 6% + \u0E17\u0E31\u0E1A\u0E17\u0E34\u0E21 + \u0E44\u0E02\u0E48\u0E21\u0E38\u0E01)"), hit ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-[var(--pink)]" }, hit.n, " \u0E02\u0E32"), hit.n === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-[12px] text-[var(--pink)]" }, "\u0E22\u0E2D\u0E14\u0E01\u0E25\u0E38\u0E48\u0E21\u0E02\u0E2D\u0E07\u0E40\u0E23\u0E32\u0E40\u0E2D\u0E07 ", fmt(P.ownPV), " PV \u0E01\u0E47\u0E16\u0E36\u0E07\u0E41\u0E25\u0E49\u0E27 \xB7 \u0E25\u0E14\u0E1A\u0E32\u0E25\u0E32\u0E19\u0E0B\u0E4C\u0E43\u0E19\u0E41\u0E1C\u0E07 \u201C\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u201D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E27\u0E48\u0E32\u0E15\u0E49\u0E2D\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E02\u0E32\u0E01\u0E35\u0E48\u0E02\u0E32"), /* @__PURE__ */ React.createElement("div", { className: "text-[13px] text-[var(--ink)]" }, "\u0E44\u0E14\u0E49 ", fmt(hit.c.monthFull), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19 \xB7 \u0E22\u0E2D\u0E14\u0E17\u0E31\u0E49\u0E07\u0E2D\u0E07\u0E04\u0E4C\u0E01\u0E23 \u2248 ", fmtM(hit.c.groupsBV), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19 \xB7 \u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21 \u2248 ", /* @__PURE__ */ React.createElement("b", null, fmt(hit.c.people)), " \u0E04\u0E19 (\u0E0B\u0E37\u0E49\u0E2D\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E04\u0E19\u0E25\u0E30 ", fmt(P.spend), ")")) : /* @__PURE__ */ React.createElement("div", { className: "text-xl font-bold text-[var(--pink)]" }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E36\u0E07\u0E43\u0E19 40 \u0E02\u0E32 \xB7 \u0E25\u0E2D\u0E07\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E22\u0E2D\u0E14\u0E15\u0E48\u0E2D\u0E02\u0E32\u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E32\u0E23\u0E17\u0E33\u0E0B\u0E49\u0E2D\u0E19")), /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-[13px] text-[var(--muted)]" }, "\u0E23\u0E27\u0E21\u0E40\u0E07\u0E34\u0E19\u0E23\u0E32\u0E22\u0E1B\u0E35\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E23\u0E32\u0E22\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E14\u0E49\u0E27\u0E22 (\u0E21\u0E23\u0E01\u0E15 \u0E40\u0E1E\u0E0A\u0E23 FAA \u0E2F\u0E25\u0E2F)"), hitY ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-[var(--ink)]" }, hitY.n, " \u0E02\u0E32"), /* @__PURE__ */ React.createElement("div", { className: "text-[13px] text-[var(--ink)]" }, "\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22 ", fmt(sumOn(hitY.c, on) / 12), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19 \xB7 \u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07 ", hitY.c.rank, " \xB7 \u0E04\u0E19 \u2248 ", fmt(hitY.c.people), " \u0E04\u0E19")) : /* @__PURE__ */ React.createElement("div", { className: "text-xl font-bold" }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E36\u0E07\u0E43\u0E19 40 \u0E02\u0E32"))), /* @__PURE__ */ React.createElement(ChartBox, { theme, height: 360, config: {
+    type: "line",
+    data: {
+      labels: rows.map((r) => r.n),
+      datasets: [
+        { label: "\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E23\u0E32\u0E22\u0E40\u0E14\u0E37\u0E2D\u0E19", data: rows.map((r) => r.c.monthFull), borderColor: "#E11653", borderWidth: 3, pointRadius: rows.map((r) => hit && r.n === hit.n ? 7 : 0), pointBackgroundColor: "#E11653" },
+        { label: "\u0E23\u0E27\u0E21\u0E23\u0E32\u0E22\u0E1B\u0E35\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19", data: rows.map((r) => sumOn(r.c, on) / 12), borderColor: "#3A1E2A", borderWidth: 2, pointRadius: rows.map((r) => hitY && r.n === hitY.n ? 7 : 0), pointBackgroundColor: "#3A1E2A" },
+        { label: "\u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21 (\u0E41\u0E01\u0E19\u0E02\u0E27\u0E32)", data: rows.map((r) => r.c.people), borderColor: "#9B8790", borderDash: [2, 4], borderWidth: 2, pointRadius: 0, yAxisID: "y2" },
+        { label: "\u0E40\u0E1B\u0E49\u0E32 " + fmt(target), data: rows.map(() => target), borderColor: "#E8A317", borderDash: [8, 6], borderWidth: 2.5, pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { title: { display: true, text: "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E02\u0E32 21%" } },
+        y: { min: 0, max: Math.ceil(target * 2.5 / 5e4) * 5e4, title: { display: true, text: "\u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19" } },
+        y2: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "\u0E04\u0E19" } }
+      },
+      plugins: { legend: { position: "bottom" }, markers: { lines } }
+    },
+    plugins: [markers]
+  } }), /* @__PURE__ */ React.createElement(Insight, null, "\u0E40\u0E1B\u0E49\u0E32 ", fmt(target), " \u0E1A\u0E32\u0E17/\u0E40\u0E14\u0E37\u0E2D\u0E19 ", hit ? /* @__PURE__ */ React.createElement(React.Fragment, null, "\u0E15\u0E49\u0E2D\u0E07\u0E21\u0E35\u0E02\u0E32 21% ", /* @__PURE__ */ React.createElement("b", null, hit.n, " \u0E02\u0E32"), " \u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21\u0E23\u0E32\u0E27 ", /* @__PURE__ */ React.createElement("b", null, fmt(hit.c.people)), " \u0E04\u0E19") : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E36\u0E07\u0E43\u0E19\u0E0A\u0E48\u0E27\u0E07\u0E17\u0E35\u0E48\u0E04\u0E33\u0E19\u0E27\u0E13", " \xB7 \u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E19\u0E35\u0E49\u0E1A\u0E2D\u0E01 \u201C\u0E07\u0E32\u0E19\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E17\u0E33\u201D \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E2A\u0E31\u0E0D\u0E0D\u0E32\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49 \xB7 \u0E17\u0E38\u0E01\u0E40\u0E1B\u0E49\u0E32\u0E15\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E01\u0E14\u0E49\u0E27\u0E22\u0E08\u0E33\u0E19\u0E27\u0E19\u0E04\u0E19\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E08\u0E23\u0E34\u0E07\u0E43\u0E19\u0E17\u0E35\u0E21"));
+}
+const TABS = [
+  ["\u0E02\u0E32\u0E22\u0E34\u0E48\u0E07\u0E21\u0E32\u0E01 \u0E40\u0E07\u0E34\u0E19\u0E22\u0E34\u0E48\u0E07\u0E40\u0E23\u0E48\u0E07", Tab1],
+  ["\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E15\u0E48\u0E2D\u0E02\u0E32\u0E17\u0E35\u0E48\u0E40\u0E1E\u0E34\u0E48\u0E21", Tab2],
+  ["\u0E01\u0E27\u0E49\u0E32\u0E07 vs \u0E25\u0E36\u0E01", Tab3],
+  ["\u0E15\u0E32\u0E21\u0E40\u0E27\u0E25\u0E32 36 \u0E40\u0E14\u0E37\u0E2D\u0E19", Tab4],
+  ["\u0E17\u0E33 6 vs 12 \u0E40\u0E14\u0E37\u0E2D\u0E19", Tab5],
+  ["\u0E1A\u0E32\u0E25\u0E32\u0E19\u0E0B\u0E4C\u0E02\u0E2D\u0E07\u0E40\u0E23\u0E32\u0E40\u0E2D\u0E07", Tab6],
+  ["\u0E02\u0E32\u0E43\u0E2B\u0E0D\u0E48 vs \u0E02\u0E32\u0E40\u0E25\u0E47\u0E01", Tab7],
+  ["\u0E22\u0E49\u0E2D\u0E19\u0E08\u0E32\u0E01\u0E40\u0E1B\u0E49\u0E32", Tab8]
+];
+function App() {
+  const [P, setP] = useState({ ...DEFAULTS });
+  const [on, setOn] = useState(Object.fromEntries(COMP.map(([k]) => [k, true])));
+  const [tab, setTab] = useState(0);
+  const [mode, setMode] = useState(() => {
+    try {
+      return localStorage.getItem("amsim-theme") || "system";
+    } catch (e) {
+      return "system";
+    }
+  });
+  const [sys, setSys] = useState(matchMedia("(prefers-color-scheme: dark)").matches);
+  useEffect(() => {
+    const m = matchMedia("(prefers-color-scheme: dark)");
+    const f = (e) => setSys(e.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  const dark = mode === "dark" || mode === "system" && sys;
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    try {
+      localStorage.setItem("amsim-theme", mode);
+    } catch (e) {
+    }
+  }, [mode, dark]);
+  const set = (k) => (v) => setP((p) => ({ ...p, [k]: v }));
+  const c = calc(P);
+  const T = TABS[tab][1];
+  const summary = /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-[13px] text-[var(--muted)]" }, "\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 (", c.N, " \u0E02\u0E32)"), /* @__PURE__ */ React.createElement("div", { className: "text-[15px] font-semibold text-[var(--ink)]" }, c.rank), /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-[13px] text-[var(--muted)]" }, "\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19 (\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E02\u0E32\u0E17\u0E33 21%)"), /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-[var(--pink)] tabular-nums" }, fmt(c.monthFull)), /* @__PURE__ */ React.createElement("div", { className: "text-[13px] text-[var(--muted)] mt-1" }, "\u0E15\u0E48\u0E2D\u0E1B\u0E35 (\u0E15\u0E32\u0E21\u0E01\u0E49\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E40\u0E1B\u0E34\u0E14)"), /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-[var(--ink)] tabular-nums" }, fmtM(sumOn(c, on))), /* @__PURE__ */ React.createElement("div", { className: "text-[12px] text-[var(--muted)] mt-1" }, "\u0E04\u0E19\u0E43\u0E19\u0E17\u0E35\u0E21 \u2248 ", fmt(c.people), " \xB7 \u0E02\u0E32 FP ", c.fpLegs, " \xB7 \u0E04\u0E30\u0E41\u0E19\u0E19 FAA ", c.faaPts, c.mult ? ` \xB7 \u0E15\u0E31\u0E27\u0E04\u0E39\u0E13 ${c.mult * 100}%` : ""));
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen" }, /* @__PURE__ */ React.createElement("header", { className: "lg:sticky top-0 z-10 bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--line)]" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-2 h-8 bg-[#E11653] rounded" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-[var(--ink)] leading-tight" }, "\u0E08\u0E33\u0E25\u0E2D\u0E07\u0E41\u0E1C\u0E19\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08 10 \u0E02\u0E31\u0E49\u0E19"), /* @__PURE__ */ React.createElement("div", { className: "text-[12px] text-[var(--muted)]" }, "\u0E22\u0E34\u0E48\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E04\u0E19 \u0E22\u0E34\u0E48\u0E07\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01 \xB7 \u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E2A\u0E21\u0E21\u0E15\u0E34\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E01\u0E25\u0E44\u0E01\u0E41\u0E1C\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "ml-auto flex rounded-full border border-[var(--line)] overflow-hidden text-[12px]" }, [["light", "\u0E2A\u0E27\u0E48\u0E32\u0E07"], ["system", "\u0E15\u0E32\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07"], ["dark", "\u0E21\u0E37\u0E14"]].map(([m, l]) => /* @__PURE__ */ React.createElement("button", { key: m, onClick: () => setMode(m), className: `px-3 py-1.5 cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 ring-[#E11653] ${mode === m ? "bg-[#E11653] text-white" : "text-[var(--ink)]"}` }, l)))), /* @__PURE__ */ React.createElement("nav", { className: "max-w-[1440px] mx-auto px-4 pb-2 flex gap-2 overflow-x-auto" }, TABS.map(([l], i) => /* @__PURE__ */ React.createElement("button", { key: l, onClick: () => setTab(i), className: `whitespace-nowrap px-3.5 py-1.5 rounded-full text-[13px] cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 ring-[#E11653] ${tab === i ? "bg-[#E11653] text-white" : "bg-[var(--card)] border border-[var(--line)] text-[var(--ink)] hover:border-[#E11653]"}` }, i + 1, ". ", l)))), /* @__PURE__ */ React.createElement("main", { className: "max-w-[1440px] mx-auto px-4 py-4 grid lg:grid-cols-[300px_minmax(0,1fr)] gap-4" }, /* @__PURE__ */ React.createElement("aside", { className: "space-y-3 order-2 lg:order-1" }, /* @__PURE__ */ React.createElement("div", { className: "hidden lg:block" }, summary), /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-[var(--ink)] mb-2" }, "\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32"), /* @__PURE__ */ React.createElement(Num, { label: "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E02\u0E32 21% (\u0E43\u0E0A\u0E49\u0E17\u0E35\u0E48\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19)", value: P.legs, set: set("legs"), min: 0, max: 20 }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E22\u0E2D\u0E14\u0E15\u0E48\u0E2D\u0E02\u0E32\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19", value: P.legBV, set: set("legBV"), min: 5e5, max: 2e6, step: 1e5, unit: " \u0E1A\u0E32\u0E17" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E22\u0E2D\u0E14\u0E01\u0E25\u0E38\u0E48\u0E21\u0E02\u0E2D\u0E07\u0E40\u0E23\u0E32\u0E40\u0E2D\u0E07 (\u0E1A\u0E32\u0E25\u0E32\u0E19\u0E0B\u0E4C)", value: P.ownPV, set: set("ownPV"), min: 0, max: 3e5, step: 5e3, unit: " PV", hint: `\u2248 ${fmt(P.ownPV * R)} \u0E1A\u0E32\u0E17` }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E02\u0E32\u0E17\u0E33 21% \u0E01\u0E35\u0E48\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E43\u0E19\u0E1B\u0E35", value: P.q, set: set("q"), min: 6, max: 12, unit: " \u0E40\u0E14\u0E37\u0E2D\u0E19", hint: "12 \u0E40\u0E14\u0E37\u0E2D\u0E19 = \u0E02\u0E32 FP" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E17\u0E33\u0E0B\u0E49\u0E2D\u0E19: \u0E43\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E02\u0E32\u0E21\u0E35\u0E01\u0E25\u0E38\u0E48\u0E21 21% \u0E2D\u0E35\u0E01\u0E01\u0E35\u0E48\u0E01\u0E25\u0E38\u0E48\u0E21", value: P.g2, set: set("g2"), min: 0, max: 6 }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E0B\u0E49\u0E2D\u0E19\u0E2D\u0E35\u0E01\u0E0A\u0E31\u0E49\u0E19: \u0E01\u0E25\u0E38\u0E48\u0E21\u0E0A\u0E31\u0E49\u0E19\u0E16\u0E31\u0E14\u0E44\u0E1B\u0E21\u0E35\u0E02\u0E32\u0E40\u0E2D\u0E07\u0E01\u0E35\u0E48\u0E02\u0E32", value: P.g3, set: set("g3"), min: 0, max: 6, hint: "3 \u0E02\u0E32 = \u0E40\u0E1B\u0E47\u0E19\u0E21\u0E23\u0E01\u0E15 \xB7 6 \u0E02\u0E32 = \u0E40\u0E1B\u0E47\u0E19\u0E40\u0E1E\u0E0A\u0E23" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E22\u0E2D\u0E14\u0E0B\u0E37\u0E49\u0E2D\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E15\u0E48\u0E2D\u0E04\u0E19\u0E15\u0E48\u0E2D\u0E40\u0E14\u0E37\u0E2D\u0E19", value: P.spend, set: set("spend"), min: 1e3, max: 2e4, step: 500, unit: " \u0E1A\u0E32\u0E17", hint: "\u0E43\u0E0A\u0E49\u0E41\u0E1B\u0E25\u0E07\u0E22\u0E2D\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E33\u0E19\u0E27\u0E19\u0E04\u0E19" }), /* @__PURE__ */ React.createElement(Toggle, { label: "\u0E21\u0E35\u0E2D\u0E31\u0E1E\u0E44\u0E25\u0E19\u0E4C (\u0E2B\u0E31\u0E01\u0E01\u0E32\u0E23\u0E31\u0E19\u0E15\u0E35 6%)", on: P.upline, set: set("upline") }), /* @__PURE__ */ React.createElement(Toggle, { label: "\u0E40\u0E07\u0E34\u0E19\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E1B\u0E35\u0E41\u0E23\u0E01", on: P.firstYear, set: set("firstYear") })), /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-[var(--ink)] mb-1" }, "\u0E04\u0E48\u0E32\u0E2A\u0E21\u0E21\u0E15\u0E34 ", /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-normal text-[var(--muted)]" }, "(\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E28\u0E08\u0E23\u0E34\u0E07\u0E17\u0E38\u0E01\u0E1B\u0E35)")), /* @__PURE__ */ React.createElement(Num, { label: "\u0E40\u0E07\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E04\u0E30\u0E41\u0E19\u0E19\u0E21\u0E23\u0E01\u0E15", value: P.vEm, set: set("vEm"), min: 0, max: 100, unit: " \u0E1A\u0E32\u0E17" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E40\u0E07\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E04\u0E30\u0E41\u0E19\u0E19\u0E40\u0E1E\u0E0A\u0E23", value: P.vDi, set: set("vDi"), min: 0, max: 200, unit: " \u0E1A\u0E32\u0E17" }), /* @__PURE__ */ React.createElement(Num, { label: "\u0E40\u0E07\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E40\u0E1E\u0E0A\u0E23\u0E1A\u0E23\u0E34\u0E2B\u0E32\u0E23", value: P.vUnit, set: set("vUnit"), min: 0, max: 100, unit: " \u0E1A\u0E32\u0E17" })), /* @__PURE__ */ React.createElement(Card, { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-[var(--ink)] mb-1" }, "\u0E01\u0E49\u0E2D\u0E19\u0E40\u0E07\u0E34\u0E19\u0E17\u0E35\u0E48\u0E19\u0E31\u0E1A"), COMP.map(([k, l, col]) => /* @__PURE__ */ React.createElement("div", { key: k, className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "w-3 h-3 rounded-full shrink-0", style: { background: col } }), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement(Toggle, { label: l, on: on[k], set: (v) => setOn((o) => ({ ...o, [k]: v })) })))))), /* @__PURE__ */ React.createElement("section", { className: "min-w-0 order-1 lg:order-2 space-y-3 lg:space-y-0" }, /* @__PURE__ */ React.createElement("div", { className: "lg:hidden" }, summary), /* @__PURE__ */ React.createElement(Card, { className: "p-4 md:p-5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline gap-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-[13px] font-bold tracking-wider text-[var(--pink)]" }, "\u0E41\u0E17\u0E47\u0E1A ", tab + 1), /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-[var(--ink)]" }, TABS[tab][0])), /* @__PURE__ */ React.createElement("div", { className: "lg:hidden text-[12px] text-[var(--muted)] -mt-2 mb-2" }, "\u0E1B\u0E23\u0E31\u0E1A\u0E08\u0E33\u0E19\u0E27\u0E19\u0E02\u0E32 \u0E22\u0E2D\u0E14 \u0E41\u0E25\u0E30\u0E04\u0E48\u0E32\u0E2D\u0E37\u0E48\u0E19 \u0E46 \u0E44\u0E14\u0E49\u0E17\u0E35\u0E48 \u201C\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u201D \u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07\u0E01\u0E23\u0E32\u0E1F"), /* @__PURE__ */ React.createElement(T, { P, on, theme: dark })), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-[var(--muted)] mt-3 leading-relaxed" }, "\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2A\u0E21\u0E21\u0E15\u0E34\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E01\u0E25\u0E44\u0E01\u0E41\u0E1C\u0E19 \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E01\u0E32\u0E23\u0E23\u0E31\u0E1A\u0E1B\u0E23\u0E30\u0E01\u0E31\u0E19\u0E23\u0E32\u0E22\u0E44\u0E14\u0E49 \xB7 \u0E23\u0E32\u0E22\u0E44\u0E14\u0E49\u0E08\u0E23\u0E34\u0E07\u0E02\u0E36\u0E49\u0E19\u0E01\u0E31\u0E1A\u0E22\u0E2D\u0E14\u0E02\u0E32\u0E22\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E17\u0E33\u0E07\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E15\u0E48\u0E25\u0E30\u0E04\u0E19 \xB7 \u0E2D\u0E31\u0E15\u0E23\u0E32\u0E2A\u0E48\u0E27\u0E19\u0E25\u0E14\u0E41\u0E25\u0E30\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E15\u0E32\u0E21\u0E41\u0E1C\u0E19\u0E1B\u0E35\u0E04\u0E38\u0E13\u0E2A\u0E21\u0E1A\u0E31\u0E15\u0E34 \u0E01.\u0E22. 2569 \u2013 \u0E2A.\u0E04. 2570 \xB7 \u0E40\u0E07\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E04\u0E30\u0E41\u0E19\u0E19/\u0E2B\u0E19\u0E48\u0E27\u0E22 \u0E01\u0E32\u0E23\u0E19\u0E31\u0E1A\u0E04\u0E30\u0E41\u0E19\u0E19 FAA \u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E08\u0E33\u0E25\u0E2D\u0E07\u0E15\u0E32\u0E21\u0E40\u0E27\u0E25\u0E32\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E1A\u0E1A\u0E22\u0E48\u0E2D \xB7 1 PV \u2248 3.23 \u0E1A\u0E32\u0E17"))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+
+</script>
+</body></html>
