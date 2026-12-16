@@ -1,0 +1,266 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>สรุปผลคอร์ส · น้องจุ้ย · UP Wellness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F1EA;--card:#fff;--ink:#2B2523;--mute:#6B605A;--line:#E9E1D7;--rose:#9A4F4F;--green:#2F6B55;--amber:#B07A1E;
+--cC:#D9B26A;--cP:#2F6B55;--cF:#C9837A;--feast:#F6E7CF;--sick:#F3E3E1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Thai","Prompt",system-ui,sans-serif;padding:0 16px 40px}
+.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3,.num,.kpi b,.tab,.btn{font-family:"Prompt","IBM Plex Sans Thai",sans-serif}
+.hero{padding:28px 0 18px;border-bottom:2px solid var(--rose);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:600;font-family:Prompt}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.2;font-weight:600;text-wrap:balance} h1 span{color:var(--rose)}
+.hero p{color:var(--mute);font-size:14px;margin-top:4px}
+.who{font-size:13px;color:var(--mute);text-align:right} .who b{display:block;color:var(--green);font-family:Prompt;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.kpi{background:var(--card);border-radius:14px;padding:12px 14px;border-top:4px solid var(--c)}
+.kpi small{display:block;font-size:12.5px;color:var(--mute)}
+.kpi b{display:block;font-size:30px;line-height:1.15;color:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
+.kpi b i{font-style:normal;font-size:15px;font-weight:500}
+.kpi span{font-size:12px;color:var(--mute)}
+section{margin-top:26px}
+h2{font-size:21px;font-weight:600;line-height:1.3;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px} .legend i{width:14px;height:5px;border-radius:3px;display:inline-block}
+.legend .sw{width:14px;height:11px;border-radius:3px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}
+#chart{display:block;min-width:700px;width:100%;height:auto}
+#chart text{font-family:"IBM Plex Sans Thai",sans-serif}
+#chart .ax{font-size:11px;fill:#8A7F78} #chart .ax2{font-size:10px;fill:#A59A92}
+#chart .vl{font-size:11px;font-weight:600;font-family:Prompt} #chart .pl{font-size:12px;font-weight:600;fill:var(--ink);font-family:Prompt}
+#chart .hit{fill:transparent;cursor:pointer} #chart .hit:hover{fill:rgba(43,37,35,.04)}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+/* detail */
+.detail{margin-top:12px;border:2px solid var(--ink);border-radius:16px;padding:16px;background:#fff}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dh h3{font-size:19px;font-weight:600} .dh h3 small{font-family:"IBM Plex Sans Thai";font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.nav{display:flex;gap:6px} .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--ink)} .btn:disabled{opacity:.35;cursor:default}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;margin-top:4px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.chip{background:var(--bg);border-radius:12px;padding:8px 12px} .chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-family:Prompt;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums} .chip em{font-style:normal;font-size:12.5px;font-weight:600;margin-left:4px}
+.up{color:#B0582A} .down{color:var(--green)}
+.cpf{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:4px 0 2px}
+.cpfl{font-size:12px;color:var(--mute)}
+.meals{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.meal{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:start;border-top:1px solid var(--line);padding-top:8px}
+.meal b{font-family:Prompt;font-weight:600;font-size:14px} .meal p{font-size:13.5px;line-height:1.5;color:#4A403B} .meal span{font-family:Prompt;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read{margin-top:12px;background:#F7F3EE;border-left:4px solid var(--c,var(--green));border-radius:10px;padding:10px 12px;font-size:14px}
+.read:before{content:"อ่านผลวันนี้ · ";font-family:Prompt;font-weight:600;color:var(--c,var(--green))}
+.link{margin-top:8px;font-size:13.5px;color:var(--mute)} .link b{color:var(--ink)}
+/* flows */
+.flow{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:stretch;gap:0}
+.flow>div{background:#fff;border-radius:14px;padding:12px 14px;border-top:4px solid var(--c)}
+.flow .ar{background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:22px;font-weight:700;padding:0}
+.flow b{display:block;font-family:Prompt;font-weight:600;font-size:16px;color:var(--c)} .flow small{font-size:13px;color:var(--mute);display:block;line-height:1.45}
+.ev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ev span{background:#fff;border-radius:10px;padding:6px 10px;font-size:13px} .ev span b{font-family:Prompt}
+.phases{display:flex;flex-direction:column;gap:10px;position:relative}
+.ph{background:#fff;border-radius:14px;padding:14px 16px;border-left:5px solid var(--c)}
+.ph .t{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline} .ph .t b{font-family:Prompt;font-size:17px;color:var(--c);font-weight:600} .ph .t em{font-style:normal;color:var(--mute);font-size:13px}
+.ph p{font-size:14px;margin-top:4px}
+.ph .eff{margin-top:8px;background:#F7F3EE;border-radius:10px;padding:8px 12px;font-size:14px}
+.ph .eff:before{content:"ผลต่อร่างกาย · ";font-family:Prompt;font-weight:600;color:var(--c)}
+.ph button{margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center} thead th{font-family:Prompt;font-weight:500;font-size:13px;color:var(--mute)}
+tbody th{text-align:left;font-weight:500} tr.ch td{font-family:Prompt;font-weight:600}
+ul.l{padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.good h2{color:var(--green)} .bad h2{color:#8A5A12} .good{border-top:4px solid var(--green)} .bad{border-top:4px solid var(--amber)}
+.plan{background:var(--green);color:#fff;border-radius:16px;padding:18px} .plan h2{color:#fff}
+.plan ol{padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14.5px;margin-top:8px} .plan ol b{color:#FFE7B8}
+.goal{margin-top:12px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.goal b{color:#FFE7B8}
+.lim{font-size:13px;color:var(--mute)} .lim ul{padding-left:18px;display:flex;flex-direction:column;gap:4px;margin-top:6px}
+footer{margin-top:24px;font-size:12px;color:var(--mute);text-align:center}
+@media (max-width:620px){.flow{grid-template-columns:1fr}.flow .ar{transform:rotate(90deg);height:28px}.meal{grid-template-columns:58px 1fr auto}.who{text-align:left}}
+</style></head><body><div class="wrap">
+
+<header class="hero"><div><div class="eyebrow">สรุปผลคอร์สลดน้ำหนัก</div>
+<h1>ร่างกายของ<span>น้องจุ้ย</span>ตอบสนองต่ออาหารแต่ละวันอย่างไร</h1>
+<p>30 พ.ย. – 16 ธ.ค. 2569 · 17 วัน · ค่า BCA 11 ครั้ง · บันทึกอาหารในกลุ่ม LINE ครบ 16/16 วัน (174 รายการ)</p></div>
+<div class="who"><b>UP Wellness</b>หญิง 27 ปี · สูง 167 ซม.<br>เครื่อง Omron HBF-222T</div></header>
+
+<div class="kpis" id="kpis"></div>
+
+<section>
+<h2>ภาพรวม: น้ำหนัก ไขมัน กล้ามเนื้อ เรียงคู่กับอาหารทุกวัน</h2>
+<p class="sub">ทุกกราฟใช้วันเดียวกันในแนวตั้ง · <b>แตะคอลัมน์วันไหนก็ได้</b> เพื่อดูว่าวันนั้นกินอะไร และเช้าวันถัดไปน้ำหนักเป็นอย่างไร · เส้นโค้งสีส้ม = มื้อพิเศษ → น้ำหนักเช้าวันถัดไป</p>
+<div class="card">
+<div class="legend"><span><i style="background:var(--rose)"></i>น้ำหนัก</span><span><i style="background:var(--amber)"></i>% ไขมัน</span><span><i style="background:var(--green)"></i>% กล้ามเนื้อ</span>
+<span><i style="background:var(--cC)"></i>คาร์บ</span><span><i style="background:var(--cP)"></i>โปรตีน</span><span><i style="background:var(--cF)"></i>ไขมัน</span>
+<span><i class="sw" style="background:var(--feast)"></i>มื้อพิเศษ</span><span><i class="sw" style="background:var(--sick)"></i>ไม่สบาย</span></div>
+<div class="scroll"><svg id="chart" viewBox="0 0 960 640" role="img" aria-label="กราฟน้ำหนัก ไขมัน กล้ามเนื้อ และแคลอรีรายวัน"></svg></div>
+<p class="hint">บนมือถือเลื่อนกราฟซ้าย–ขวาได้ · เส้นประแดง = BMR ของเครื่อง 1,256 kcal</p>
+<div class="detail" id="detail"></div>
+</div>
+</section>
+
+<section>
+<h2>ความเชื่อมโยงที่เห็นซ้ำ 2 ครั้ง</h2>
+<p class="sub">มื้อพิเศษวันที่ 6 และ 13 ธ.ค. ให้ผลแบบเดียวกันทุกขั้น</p>
+<div class="flow">
+<div style="--c:var(--amber)"><b>มื้อพิเศษ +950 ถึง +1,800 kcal</b><small>ไขมัน 48–50% ของพลังงาน · ของหวาน ซอส ขนมปัง</small></div><div class="ar">→</div>
+<div style="--c:var(--rose)"><b>เช้าวันถัดไป +0.5 กก.</b><small>น้ำ เกลือ แป้ง และอาหารที่ยังค้าง · ไม่ใช่ไขมันใหม่ 0.5 กก. (ต้องเกิน ~3,850 kcal)</small></div><div class="ar">→</div>
+<div style="--c:var(--green)"><b>1–2 วันกลับที่เดิม</b><small>เมื่อกลับมาเชค + มื้อกลางวันสุขภาพทันที</small></div>
+</div>
+<div class="ev"><span>6 ธ.ค. <b>2,790</b> → 7 ธ.ค. <b>59.1 (+0.5)</b> → 8 ธ.ค. <b>58.7</b></span><span>13 ธ.ค. <b>1,940</b> → 14 ธ.ค. <b>58.2 (+0.5)</b> → 15 ธ.ค. <b>57.6</b></span></div>
+</section>
+
+<section>
+<h2>4 ช่วงของคอร์ส: เกิดอะไรขึ้น และทำไม</h2>
+<p class="sub">กดปุ่มในแต่ละช่วงเพื่อกระโดดไปดูวันนั้นบนกราฟ</p>
+<div class="phases">
+<div class="ph" style="--c:var(--green)"><div class="t"><b>① ช่วงเริ่ม ลดเร็ว</b><em>30 พ.ย. – 5 ธ.ค.</em></div>
+<p>เปลี่ยนเป็นเชค 2 มื้อ (เช้า–เย็น) + มื้อกลางวันจานสุขภาพ · 890–1,230 kcal · โปรตีน 96–122 ก. ทุกวัน · แป้งลดลงจากเดิมมาก</p>
+<div class="eff">59.9 → 58.6 (<b>−1.3 กก. ใน 5 วัน</b>) แต่ % ไขมันยังไม่ขยับ (28.2 → 28.3) · ที่ลดเร็วช่วงนี้ส่วนใหญ่คือ<b>น้ำ + ไกลโคเจน</b> ซึ่งปกติของสัปดาห์แรก</div>
+<button class="btn" data-go="2026-12-05">ดูวันที่ 5 ธ.ค.</button></div>
+<div class="ph" style="--c:var(--amber)"><div class="t"><b>② มื้อพิเศษครั้งที่ 1</b><em>6 – 7 ธ.ค.</em></div>
+<p>เชคเช้า–กลางวันตามแผน แต่มื้อเย็น 2,204 kcal: ริบอาย 175 ก. (~807) ช็อกโกแลต 105 ก. (~557) สลัดซอส (~383) ขนมปัง เฟรนช์ฟรายส์ ไอศกรีม · วันรุ่งขึ้นไม่ได้บันทึกมื้อเช้า</p>
+<div class="eff">เช้าวันที่ 7 น้ำหนัก <b>+0.5</b> (59.1) แล้ววันที่ 8 กลับมา 58.7</div>
+<button class="btn" data-go="2026-12-06">ดูวันที่ 6 ธ.ค.</button></div>
+<div class="ph" style="--c:var(--green)"><div class="t"><b>③ ช่วงนิ่ง ทำตามแผนดีที่สุด</b><em>8 – 12 ธ.ค.</em></div>
+<p>แคลอรี 1,040–1,060 ทุกวัน · กลางวันข้าว 130–150 ก. + กะเพรา/แกงไก่ + ไข่ต้ม · วันที่ 12 ไม่สบาย กินข้าวผัด 320 ก. แทน</p>
+<div class="eff">58.7 → 57.8 (<b>−0.9 กก.</b>) · % ไขมันวันที่ 8 อ่านได้ 26.9 แล้วกลับเป็น 28.0–28.4 = ค่าแกว่งของเครื่อง · วันไม่สบายร่างกายเก็บน้ำ % ไขมันจึงอ่านสูง</div>
+<button class="btn" data-go="2026-12-10">ดูวันที่ 10 ธ.ค.</button></div>
+<div class="ph" style="--c:var(--amber)"><div class="t"><b>④ มื้อพิเศษครั้งที่ 2 + ปรับสูตรเชค</b><em>13 – 16 ธ.ค.</em></div>
+<p>วันที่ 13 เช้ามีแค่โปรตีน แล้วกลางวันคอร์สอาหาร 1,568 kcal (ปลาหิมะซอสครีม ช็อกโกแลต ไพรม์ริบ บริยอช ซาชิมิ) · ตั้งแต่ 14 ธ.ค. เชคเป็นบอดี้คีย์ ½ + โปรตีน 1½ = แคลอรีลด โปรตีนเท่าเดิม</p>
+<div class="eff">เช้าวันที่ 14 <b>+0.5</b> (58.2) แบบเดียวกับครั้งแรก แล้วลงเป็น 57.6–57.8 · % กล้ามเนื้อ 28.3–28.4 สูงสุดของคอร์ส</div>
+<button class="btn" data-go="2026-12-13">ดูวันที่ 13 ธ.ค.</button></div>
+</div>
+</section>
+
+<section class="two">
+<div class="card"><h2>ค่า BCA สะท้อนอะไร</h2><p class="sub">ใช้ค่าเฉลี่ย 3 วัน เพื่อตัดการแกว่งรายวันของเครื่อง</p>
+<table><thead><tr><th></th><th>น้ำหนัก</th><th>% ไขมัน</th><th>มวลไขมัน</th><th>% กล้ามเนื้อ</th><th>มวลกล้ามเนื้อ</th></tr></thead><tbody>
+<tr><th>5–8 ธ.ค.</th><td>58.8</td><td>27.7</td><td>16.3</td><td>28.3</td><td>16.6</td></tr>
+<tr><th>14–16 ธ.ค.</th><td>57.9</td><td>27.6</td><td>16.0</td><td>28.4</td><td>16.4</td></tr>
+<tr class="ch"><th>เปลี่ยน</th><td class="down">−0.9</td><td>−0.1</td><td class="down">−0.3</td><td>+0.1</td><td>−0.2</td></tr></tbody></table>
+<ul class="l" style="margin-top:10px"><li><b>น้ำหนักลดจริงในอัตราที่ดี</b> ~0.7 กก./สัปดาห์ หลังผ่านสัปดาห์แรก</li>
+<li><b>ไขมันเริ่มลด แต่น้อยกว่าที่ตาชั่งบอก</b> · 2 สัปดาห์ เครื่องไฟฟ้ายังแยกได้ยาก</li>
+<li><b>กล้ามเนื้อรักษาไว้ได้</b> · ลด 0.2 กก. อยู่ในช่วงแกว่งของเครื่อง เพราะโปรตีนถึงทุกวัน</li></ul></div>
+<div class="card"><h2>วันปกติ vs มื้อพิเศษ</h2><p class="sub">วันปกติ 14 วัน เทียบกับ 2 วันมื้อพิเศษ</p>
+<table><thead><tr><th></th><th>kcal</th><th>โปรตีน</th><th>คาร์บ</th><th>ไขมัน</th></tr></thead><tbody>
+<tr><th>วันปกติ (เฉลี่ย)</th><td>993</td><td>99 ก.</td><td>84 ก.</td><td>29 ก.</td></tr>
+<tr><th>6 ธ.ค.</th><td>2,790</td><td>164 ก.</td><td>183 ก.</td><td>156 ก.</td></tr>
+<tr><th>13 ธ.ค.</th><td>1,940</td><td>152 ก.</td><td>101 ก.</td><td>103 ก.</td></tr></tbody></table>
+<ul class="l" style="margin-top:10px"><li>วันปกติสัดส่วน <b>คาร์บ 34 : โปรตีน 40 : ไขมัน 26</b> · โปรตีน ~1.7 ก./กก.</li>
+<li>ส่วนที่ทำให้เกินมากที่สุดคือ<b>ไขมันที่มากับของหวาน ซอส และเนื้อติดมัน</b> (ไขมันเพิ่ม 5 เท่า)</li>
+<li>2 วันนี้กินเกินวันปกติรวม ~2,750 kcal ≈ แคลอรีของวันปกติเกือบ 3 วัน</li></ul></div>
+</section>
+
+<section class="two">
+<div class="card good"><h2>✅ ทำได้ดี</h2><ul class="l">
+<li><b>บันทึกอาหารครบ 16/16 วัน</b> ทุกมื้อ · ทำให้วิเคราะห์ได้จริง</li>
+<li><b>โปรตีนถึงทุกวัน</b> ~1.7 ก./กก. · เหตุผลหลักที่กล้ามเนื้อไม่หลุดตอนกินพลังงานต่ำ</li>
+<li><b>มื้อกลางวันเป็นจานสุขภาพ</b> · ไรซ์เบอร์รี่/ข้าวกล้อง + โปรตีนไม่ทอด + ผัก</li>
+<li><b>ชั่งเกือบทุกวัน</b> 11 ครั้ง และจดวันไม่สบาย</li>
+<li><b>ฟื้นเร็วหลังมื้อพิเศษ</b> · ไม่ปล่อยให้ 1 มื้อกลายเป็นทั้งสัปดาห์</li>
+<li>ปรับสูตรเชคตั้งแต่ 14 ธ.ค. · <b>แคลอรีลด โปรตีนเท่าเดิม</b></li></ul></div>
+<div class="card bad"><h2>⚠️ ควรปรับ</h2><ul class="l">
+<li><b>มื้อพิเศษ 2 ครั้งใน 8 วัน</b> · ทำให้สัปดาห์ที่ 2 น้ำหนักลงช้ากว่าที่ควร</li>
+<li><b>ของหวาน + ไขมันในมื้อพิเศษ</b> · วันที่ 6 ไขมันทั้งวัน 155 ก. (50% ของพลังงาน)</li>
+<li><b>ผักทั้งวันมาจากมื้อกลางวันมื้อเดียว</b> ในวันที่เชค 2 มื้อ · ใยอาหารน่าจะน้อย</li>
+<li>วันที่ 7 ไม่ได้บันทึกเช้า · วันที่ 13 เช้ามีแค่โปรตีน → <b>หิวสะสมก่อนมื้อใหญ่</b></li>
+<li>วันปกติต่ำกว่า BMR อยู่แล้ว · <b>ไม่ควรลดต่ำลงอีก</b> ถ้าเริ่มเพลียหรือหิวจัด</li>
+<li>ยังไม่มีข้อมูลการออกกำลังกาย น้ำดื่ม การนอน</li></ul></div>
+</section>
+
+<section class="plan">
+<h2>แผน 2 สัปดาห์ถัดไป (17 – 30 ธ.ค.)</h2>
+<ol>
+<li><b>คงสูตรวันปกติไว้</b> · เชคเช้า–เย็น + กลางวันจานสุขภาพ ~900–1,050 kcal · โปรตีน ≥ 95 ก./วัน</li>
+<li><b>มื้อพิเศษไม่เกิน 1 ครั้ง/สัปดาห์ และไม่เกิน ~1,500 kcal ทั้งวัน</b> · กินโปรตีน + ผักก่อน · ของหวานเลือก 1 อย่าง ครึ่งที่ · ขนมปัง/เฟรนช์ฟรายส์เลือกอย่างเดียว · ซอสครีมขอแยก</li>
+<li><b>วันมีมื้อใหญ่ ไม่อดมื้อก่อน</b> · เชคเช้าเต็มสูตร กันหิวจัดแล้วกินเกิน</li>
+<li><b>เพิ่มผักกับเชคเย็น</b> 1–2 ทัพพี (ผักลวก/สลัดไม่ราดซอสครีม) · เป้าผักรวม ≥ 3 ทัพพี/วัน</li>
+<li><b>เดิน + ออกกำลังแรงต้าน 2–3 ครั้ง/สัปดาห์</b> (บอดี้เวท/ยางยืด 20–30 นาที) ให้ไขมันลดโดยกล้ามเนื้อไม่ลด</li>
+<li><b>น้ำ 2–2.5 ลิตร/วัน</b> เพิ่มในวันหลังมื้อเค็มหรือมื้อใหญ่</li>
+<li><b>ชั่งให้เทียบกันได้</b> · ตื่นนอน เข้าห้องน้ำแล้ว ก่อนกินดื่ม เวลาเดิมทุกวัน · ดูค่าเฉลี่ย 7 วัน ไม่ดูวันเดียว</li>
+</ol>
+<div class="goal">🎯 เช็กผลวันที่ 30 ธ.ค. · น้ำหนักเฉลี่ย 7 วัน <b>~56.5–57.0 กก.</b> · % ไขมันเฉลี่ย 7 วัน <b>ต่ำกว่า 27.5</b> · % กล้ามเนื้อ<b>ไม่ต่ำกว่า 28.0</b></div>
+</section>
+
+<section class="card lim"><b>ข้อจำกัดของข้อมูลชุดนี้</b><ul>
+<li>ข้อมูล 17 วันและมีมื้อพิเศษ 2 ครั้ง · ความเชื่อมโยงที่เห็นเป็น<b>แนวโน้ม</b> ไม่ใช่ข้อพิสูจน์ · ไม่ได้ชั่งวันที่ 1–4, 6 และ 9 ธ.ค.</li>
+<li>การอ่าน "เช้าวันถัดไป" ถือว่าชั่งตอนเช้า · ค่าไขมัน/กล้ามเนื้อจากเครื่องไฟฟ้าขึ้นกับน้ำในร่างกาย เวลาที่ชั่ง และรอบเดือน (ไม่มีข้อมูลรอบเดือน)</li>
+<li>ตัวเลขอาหารเป็นค่าประมาณจากฉลาก ฐานอาหาร และ AI ที่น้องจุ้ยยืนยันในแชท · ไอศกรีมวันที่ 6 ธ.ค. ไม่ได้นับ · วิตามินไม่นับแคลอรี</li>
+<li>รายงานนี้เพื่อดูแลสุขภาพ ไม่ใช่การวินิจฉัย · ถ้ามีอาการผิดปกติหรือโรคประจำตัว ควรปรึกษาแพทย์ · อาหารเสริมใหม่ควรผ่านเภสัชกรและแพทย์ก่อน</li></ul></section>
+<footer>UP Wellness · เอกสารภายใน ไม่ส่งต่อ · ข้อมูลจาก UP Labs (BCA) และสมุดอาหาร LINE · จัดทำ 16 ธ.ค. 2569</footer>
+</div>
+<script>
+const D={"bca": [["2026-11-30", 59.9, 28.2, 28.0, 31, 1287, 3, null], ["2026-12-05", 58.6, 28.3, 28.1, 30, 1266, 3, null], ["2026-12-07", 59.1, 27.9, 28.2, 30, 1276, 3, null], ["2026-12-08", 58.7, 26.9, 28.5, 29, 1273, 3, null], ["2026-12-10", 57.8, 28.0, 28.2, 29, 1256, 3, null], ["2026-12-11", 58.1, 27.8, 28.3, 29, 1261, 3, null], ["2026-12-12", 57.8, 28.4, 28.1, 29, 1254, 3, "ไม่สบาย"], ["2026-12-13", 57.7, 28.4, 28.2, 29, 1253, 3, null], ["2026-12-14", 58.2, 27.3, 28.4, 29, 1264, 3, null], ["2026-12-15", 57.6, 27.6, 28.4, 29, 1254, 3, null], ["2026-12-16", 57.8, 27.9, 28.3, 29, 1256, 3, null]], "food": [["2026-12-01", 938, 80.1, 98.6, 24.6, "เชค 2 มื้อ + ว่าง ½ · กลางวัน ไรซ์เบอร์รี่ ไก่ย่าง คะน้า", "n"], ["2026-12-02", 1230, 83.0, 117.7, 47.3, "กลางวัน สเต็กแซลมอน 200 g มันฝรั่ง ผัก + ซอสครีม", "n"], ["2026-12-03", 888, 68.9, 96.3, 25.1, "กลางวัน ชาบู หมูสไลซ์ เห็ด เส้นบุก", "n"], ["2026-12-04", 905, 86.4, 98.4, 18.3, "กลางวัน ไรซ์เบอร์รี่ กุ้ง ปู ผักแกงเขียวหวาน คะน้า", "n"], ["2026-12-05", 1062, 78.9, 121.7, 28.6, "เชคเช้า+กลางวัน · เย็น ซูชิ/ซาชิมิ (ข้าวซูชิ 81 g)", "n"], ["2026-12-06", 2790, 182.9, 164.4, 155.5, "เย็น ริบอาย 175 g · ช็อกโกแลต 105 g · สลัดซอส · ขนมปัง 2 ชิ้น · เฟรนช์ฟรายส์ · ไอศกรีม (ไม่ได้นับ)", "f"], ["2026-12-07", 833, 50.9, 72.5, 37.7, "ไม่ได้บันทึกมื้อเช้า · กลางวัน หมาล่าเนื้อ แตงกวาพริกน้ำมัน ผัก", "s"], ["2026-12-08", 1047, 88.1, 109.2, 28.6, "กลางวัน ไรซ์เบอร์รี่ กะเพราอกไก่ ไข่ต้ม", "n"], ["2026-12-09", 1060, 87.8, 99.2, 34.6, "กลางวัน ไรซ์เบอร์รี่ กะเพราไก่ ไข่ต้ม", "n"], ["2026-12-10", 1039, 100.2, 97.7, 27.3, "กลางวัน ข้าวสวย แกงเขียวหวานไก่ (ไม่รวมน้ำแกง) ไข่ต้ม คะน้า", "n"], ["2026-12-11", 1055, 106.4, 95.5, 27.4, "กลางวัน ข้าวสวย หมูผัด ผัดถั่วลันเตา วุ้นเส้น", "n"], ["2026-12-12", 1040, 110.0, 89.0, 27.0, "กลางวัน ข้าวผัดรวมมิตร 320 g (วันไม่สบาย)", "n"], ["2026-12-13", 1940, 101.4, 152.2, 102.8, "เช้า โปรตีนอย่างเดียว · กลางวัน คอร์สอาหาร: ซาชิมิ หอย ปลาหิมะซอสครีม ไพรม์ริบ บริยอช ช็อกโกแลต 55 g ไอศกรีม", "f"], ["2026-12-14", 1012, 89.6, 103.1, 26.8, "กลางวัน ข้าวกล้อง กะเพราไก่ ต้มยำกุ้งน้ำใส กะหล่ำ · เย็นปรับเชค (บอดี้คีย์ ½ + โปรตีน 1½)", "n"], ["2026-12-15", 904, 76.4, 93.5, 24.9, "กลางวัน สเต็กปลากะพง ฟักทอง บรอกโคลี แครอท", "n"], ["2026-12-16", 883, 64.5, 93.3, 28.1, "กลางวัน ข้าวกล้อง กะเพราไก่ ไข่ต้ม ผัดฮ่องเต้", "n"]], "meals": {"2026-12-01": [["เช้า", 293, "บอดี้คีย์ (214) · โปรตีน (79)"], ["กลางวัน", 343, "ข้าวไรซ์เบอร์รี่ 100g (121) · คะน้า 80g (32) · ไก่ย่าง 100g (190)"], ["ว่าง", 107, "บอดี้คีย์ ×0.5 (107)"], ["เย็น", 195, "ผักบุ้ง ×0.3 (9) · โปรตีน (79) · บอดี้คีย์ ×0.5 (107)"]], "2026-12-02": [["เช้า", 293, "บอดี้คีย์ (214) · วิตามิน · โปรตีน (79)"], ["กลางวัน", 644, "สลัดผักกาดและมะเขือเทศ 60g (18) · สเต็กแซลมอนย่าง 200g (402) · ซอสครีม 25g (64) · มันฝรั่งต้ม 110g (98) · ผักลวก (บร็อคโคลี แครอท เห็ดชิเมจิ) 110g (62)"], ["เย็น", 293, "วิตามิน · บอดี้คีย์ (214) · โปรตีน (79)"]], "2026-12-03": [["เช้า", 293, "บอดี้คีย์ (214) · โปรตีน (79)"], ["กลางวัน", 302, "เห็ดออรินจิ 150g (56) · เห็ดเข็มทอง 140g (57) · หมูสไลซ์ลวก (ชาบู) 80g (181) · เส้นบุก 70g (8)"], ["เย็น", 293, "บอดี้คีย์ (214) · โปรตีน (79) · วิตามิน"]], "2026-12-04": [["เช้า", 293, "บอดี้คีย์ (214) · โปรตีน (79)"], ["กลางวัน", 319, "เนื้อปูอบ 60g (54) · มะเขือเปราะในแกงเขียวหวาน 50g (37) · คะน้า 50g (20) · กุ้ง 50g (51) · ข้าวไรซ์เบอร์รี่ 130g (157)"], ["เย็น", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"]], "2026-12-05": [["เช้า", 293, "โปรตีน (79) · บอดี้คีย์ (214)"], ["กลางวัน", 293, "โปรตีน (79) · บอดี้คีย์ (214)"], ["เย็น", 476, "ซูชิ/ซาชิมิ 14 ชิ้น: ปลาหางเหลือง หอยเชลล์ กุ้ง เนกิโทโระ แซลมอน ทูน่า ปลาคันปาจิ โนโดกุโระ เป๋าฮื้อ หอยวีลค์ ไข่กุ้ง · ข้าวซูชิ 81g (113)"]], "2026-12-06": [["เช้า", 293, "โปรตีน (79) · บอดี้คีย์ (214)"], ["กลางวัน", 293, "โปรตีน (79) · บอดี้คีย์ (214)"], ["เย็น", 2204, "สเต็กริบอาย 175g (807) · ช็อกโกแลต 105g (557) · สลัดผักกรอบแอนโชวี่ซอสทอนนาโต้ 140g (383) · ทาร์ทาร์วากิว 60g (130) · เพรทเซล 35g (119) · ซาวร์โดว์ปิ้ง 40g (106) · เฟรนช์ฟรายส์ 28g (88) · ซอสฮอร์สแรดิช 20g (14) · ไอศกรีมวานิลลาเฮเซลนัท 50g (ไม่ได้นับ)"]], "2026-12-07": [["เช้า", 0, "— ไม่ได้บันทึก —"], ["กลางวัน", 540, "เนื้อวัวสไลซ์ต้มหมาล่า 85g (262) · แตงกวาหมักซีอิ๊วพริกน้ำมัน 145g (151) · เห็ดเข็มทอง 80g (32) · ลูกชิ้นหมู 18g (28) · กุ้งต้ม 63g (23) · กระเจี๊ยบ 50g (19) · ผักโขม 60g (17) · ผักคอส 40g (8)"], ["เย็น", 293, "วิตามิน · โปรตีน (79) · บอดี้คีย์ (214)"]], "2026-12-08": [["เช้า", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"], ["กลางวัน", 461, "ข้าวไรซ์เบอร์รี่ 130g (157) · กะเพราไก่ (อกไก่) 150g (229) · ไข่ต้ม 50g (75)"], ["เย็น", 293, "วิตามิน · โปรตีน (79) · บอดี้คีย์ (214)"]], "2026-12-09": [["เช้า", 293, "วิตามิน · บอดี้คีย์ (214) · โปรตีน (79)"], ["กลางวัน", 474, "ข้าวไรซ์เบอร์รี่ 130g (157) · ผัดกะเพราไก่ 150g (242) · ไข่ต้ม 50g (75)"], ["เย็น", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"]], "2026-12-10": [["เช้า", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"], ["กลางวัน", 453, "ข้าวสวย 150g (189) · แกงเขียวหวานไก่ (ไม่รวมน้ำแกง) 90g (146) · ไข่ต้ม 55g (83) · คะน้า 90g (35)"], ["เย็น", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"]], "2026-12-11": [["เช้า", 293, "วิตามิน · บอดี้คีย์ (214) · โปรตีน (79)"], ["กลางวัน", 469, "ข้าวสวย 130g (163) · หมูผัดซีอิ๊ว 80g (168) · ผัดถั่วลันเตาหมู 110g (106) · วุ้นเส้น 40g (32)"], ["เย็น", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"]], "2026-12-12": [["เช้า", 293, "บอดี้คีย์ (214) · วิตามิน · โปรตีน (79)"], ["กลางวัน", 454, "ข้าวผัดรวมมิตร (กุ้ง หมู ไข่ คะน้า มะเขือเทศ) 320g (454)"], ["เย็น", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"]], "2026-12-13": [["เช้า", 79, "โปรตีน (79) — ไม่มีบอดี้คีย์"], ["กลางวัน", 1568, "ปลาหิมะย่างซอสครีม 168g (366) · ช็อกโกแลต 55g (291) · ไพรม์ริบ 70g (159) · บริยอชไข่เค็ม 45g (148) · เต้าหู้ซอสฟัวกราส์ 90g (116) · ฮามาจิ 45g (110) · แซลมอน 36g (71) · หอยนางรม 85g (67) · หอยเชลล์ 90g (59) · ปลากะพงดิบ 45g (46) · ไอศกรีม 22g (47) · ลิ้นวัว 15g (41) · ซอร์เบต์ยูซุ 22g (26) · กุ้งดิบ 24g (21)"], ["เย็น", 293, "บอดี้คีย์ (214) · วิตามิน · โปรตีน (79)"]], "2026-12-14": [["เช้า", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"], ["กลางวัน", 494, "ข้าวกล้อง 150g (166) · ผัดกะเพราไก่ 100g (161) · ต้มยำกุ้งน้ำใส 250g (132) · กะหล่ำปลี 120g (35)"], ["เย็น", 225, "วิตามิน · บอดี้คีย์ ×0.5 (107) · โปรตีน ×1.5 (118) — สูตรใหม่"]], "2026-12-15": [["เช้า", 225, "วิตามิน · บอดี้คีย์ ×0.5 (107) · โปรตีน ×1.5 (118)"], ["กลางวัน", 386, "สเต็กปลากะพงย่าง 180g (223) · ฟักทองญี่ปุ่นย่าง 90g (75) · แครอทข้าวโพดอ่อนผัดเนย 60g (54) · บรอกโคลี 80g (34)"], ["เย็น", 293, "โปรตีน (79) · วิตามิน · บอดี้คีย์ (214)"]], "2026-12-16": [["เช้า", 225, "วิตามิน · บอดี้คีย์ ×0.5 (107) · โปรตีน ×1.5 (118)"], ["กลางวัน", 433, "ข้าวกล้อง 130g (144) · ผัดกะเพราไก่ 90g (145) · ไข่ต้ม 50g (75) · ผัดกวางตุ้งฮ่องเต้ 120g (69)"], ["เย็น", 225, "วิตามิน · โปรตีน ×1.5 (118) · บอดี้คีย์ ×0.5 (107)"]]}, "notes": {"2026-11-30": "จุดเริ่มต้น · 59.9 กก. ไขมัน 28.2% กล้ามเนื้อ 28.0% · ยังไม่เริ่มบันทึกอาหาร", "2026-12-01": "วันแรกของแผน · เชค 2 มื้อ + ว่าง ½ ซอง · โปรตีน 99 ก. ตั้งแต่วันแรก", "2026-12-02": "สูงสุดของสัปดาห์แรก (1,230) จากแซลมอน 200 ก. + ซอสครีม · ยังเป็นโปรตีนและไขมันดี ไม่ใช่ของหวาน", "2026-12-03": "เลือกชาบูได้ฉลาด · หมูสไลซ์ + เห็ด + เส้นบุก มื้อกลางวันแค่ ~300 kcal", "2026-12-04": "ไรซ์เบอร์รี่ + อาหารทะเล · คาร์บพอดี ไขมันต่ำสุดของคอร์ส (18 ก.)", "2026-12-05": "ชั่งได้ 58.6 (−1.3 จากวันแรก) ส่วนใหญ่เป็นน้ำ + ไกลโคเจน · เย็นซูชิคุมปริมาณได้ (~476 kcal)", "2026-12-06": "มื้อพิเศษ 2,790 kcal · ไขมัน 155 ก. = 50% ของพลังงาน · ตัวหลักคือริบอาย + ช็อกโกแลต + สลัดซอส · ไม่ได้ชั่ง", "2026-12-07": "เช้าน้ำหนัก 59.1 (+0.5) สะท้อนมื้อเมื่อวาน (น้ำ เกลือ แป้ง) · ไม่ได้บันทึกมื้อเช้า · หมาล่า + แตงกวาพริกน้ำมัน ไขมัน 41%", "2026-12-08": "กลับลง 58.7 · % ไขมันอ่าน 26.9 ต่ำผิดจากวันอื่น = ค่าแกว่งของเครื่อง ไม่ใช่ไขมันลด 1% ในวันเดียว", "2026-12-09": "วันตามแผน 1,060 kcal · ไม่ได้ชั่ง", "2026-12-10": "57.8 (−0.9 จากวันที่ 8) · ช่วงที่ทำตามแผนนิ่งที่สุด", "2026-12-11": "58.1 (+0.3) อยู่ในช่วงแกว่งปกติรายวัน", "2026-12-12": "ไม่สบาย · ข้าวผัด 320 ก. ทำให้คาร์บสูงสุดของคอร์ส (42%) · ร่างกายเก็บน้ำ % ไขมันอ่านสูง 28.4", "2026-12-13": "ชั่งเช้า 57.7 (ก่อนมื้อ) · เช้ามีแค่โปรตีน แล้วกลางวันคอร์สอาหาร 1,568 kcal ในมื้อเดียว", "2026-12-14": "เช้าน้ำหนัก 58.2 (+0.5) สะท้อนมื้อเมื่อวาน แบบเดียวกับวันที่ 7 · เย็นเริ่มสูตรเชคใหม่ (บอดี้คีย์ ½ + โปรตีน 1½)", "2026-12-15": "กลับลง 57.6 (−0.6) ภายในวันเดียว · กลางวันปลากะพง ฟักทอง ผัก", "2026-12-16": "57.8 · % กล้ามเนื้อ 28.3 ทรงตัวสูงสุดช่วงท้าย · 883 kcal โปรตีน 93 ก."}};
+const TH_M=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],TH_D=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const days=[];for(let t=Date.UTC(2026,10,30);t<=Date.UTC(2026,11,16);t+=864e5)days.push(new Date(t).toISOString().slice(0,10));
+const bca=Object.fromEntries(D.bca.map(r=>[r[0],r])),food=Object.fromEntries(D.food.map(r=>[r[0],r]));
+const dd=s=>{const d=new Date(s+'T00:00:00Z');return `${d.getUTCDate()} ${TH_M[d.getUTCMonth()+1]}`},wd=s=>TH_D[new Date(s+'T00:00:00Z').getUTCDay()];
+const f1=v=>v.toFixed(1),fN=v=>Math.round(v).toLocaleString('en-US');
+const NS='http://www.w3.org/2000/svg';
+// KPIs
+const b0=D.bca[0],b1=D.bca[D.bca.length-1],fk=r=>r[1]*r[2]/100;
+const K=[['var(--rose)','น้ำหนัก',(b1[1]-b0[1]).toFixed(1),'กก.',`${b0[1]} → ${b1[1]}`],['var(--amber)','มวลไขมัน (คำนวณ)',(fk(b1)-fk(b0)).toFixed(1),'กก.',`${f1(fk(b0))} → ${f1(fk(b1))} กก.`],
+['var(--amber)','% ไขมัน',(b1[2]-b0[2]).toFixed(1),'%',`${f1(b0[2])} → ${f1(b1[2])} · แกว่ง 26.9–28.4`],['var(--green)','% กล้ามเนื้อ','+'+(b1[3]-b0[3]).toFixed(1),'%',`${f1(b0[3])} → ${f1(b1[3])} · ทรงตัว`],
+['var(--green)','โปรตีนวันปกติ','99','ก./วัน','~1.7 ก./กก. · 993 kcal/วัน']];
+document.getElementById('kpis').innerHTML=K.map(k=>`<div class="kpi" style="--c:${k[0]}"><small>${k[1]}</small><b>${k[2]}<i> ${k[3]}</i></b><span>${k[4]}</span></div>`).join('');
+// chart
+const W=960,PL=54,PR=10,CW=(W-PL-PR)/days.length,XC=i=>PL+CW*(i+.5);
+const svg=document.getElementById('chart');let h='';
+const P=[{y0:30,h:150,lo:57,hi:60.5,ticks:[57,58,59,60],u:''},{y0:230,h:120,lo:26.5,hi:29,ticks:[27,28,29],u:'%'},{y0:400,h:170,lo:0,hi:2900,ticks:[0,1000,2000],u:''}];
+const Y=(p,v)=>p.y0+p.h*(1-(v-p.lo)/(p.hi-p.lo));
+days.forEach((d,i)=>{const f=food[d],b=bca[d];const c=f&&f[6]==='f'?'var(--feast)':b&&b[7]?'var(--sick)':null;
+ if(c)h+=`<rect x="${XC(i)-CW/2}" y="20" width="${CW}" height="${P[2].y0+P[2].h-20}" fill="${c}"/>`});
+h+=`<rect id="sel" x="0" y="16" width="${CW}" height="${P[2].y0+P[2].h-12}" fill="none" stroke="#2B2523" stroke-width="2" rx="6"/>`;
+const titles=['น้ำหนัก (กก.)','% ไขมัน · % กล้ามเนื้อ','แคลอรีที่กิน (kcal)'];
+P.forEach((p,k)=>{h+=`<text x="${PL}" y="${p.y0-10}" class="pl">${titles[k]}</text>`;p.ticks.forEach(v=>{h+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(p,v)}" y2="${Y(p,v)}" stroke="#E9E1D7"/><text x="${PL-6}" y="${Y(p,v)+4}" text-anchor="end" class="ax">${v.toLocaleString('en-US')}${p.u}</text>`})});
+const series=(p,key,col,posf)=>{const pts=days.map((d,i)=>bca[d]?[i,bca[d][key]]:null).filter(Boolean);
+ h+=`<polyline points="${pts.map(([i,v])=>XC(i)+','+Y(p,v)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" opacity=".85"/>`;
+ pts.forEach(([i,v])=>{const up=posf(days[i]);h+=`<circle cx="${XC(i)}" cy="${Y(p,v)}" r="4.2" fill="#fff" stroke="${col}" stroke-width="2.4"/><text x="${XC(i)}" y="${Y(p,v)+(up?-9:18)}" text-anchor="middle" class="vl" fill="${col}">${f1(v)}</text>`})};
+series(P[0],1,'#9A4F4F',()=>true);
+const fatUp=d=>bca[d][2]>=bca[d][3];
+series(P[1],2,'#B07A1E',fatUp);series(P[1],3,'#2F6B55',d=>!fatUp(d));
+const bw=CW*.6;
+days.forEach((d,i)=>{const r=food[d];const p=P[2];if(!r){h+=`<text x="${XC(i)}" y="${Y(p,600)}" text-anchor="middle" class="ax" transform="rotate(-90 ${XC(i)} ${Y(p,600)})">ยังไม่บันทึก</text>`;return}
+ let y=Y(p,0);[[r[2]*4,'#D9B26A'],[r[3]*4,'#2F6B55'],[r[4]*9,'#C9837A']].forEach(([kc,col])=>{const hh=Y(p,0)-Y(p,kc);h+=`<rect x="${XC(i)-bw/2}" y="${y-hh}" width="${bw}" height="${hh}" fill="${col}"/>`;y-=hh});
+ h+=`<text x="${XC(i)}" y="${y-5}" text-anchor="middle" class="vl" fill="#2B2523">${fN(r[1])}</text>`});
+h+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(P[2],1256)}" y2="${Y(P[2],1256)}" stroke="#9A4F4F" stroke-width="1.4" stroke-dasharray="6 5"/>`;
+// cause → effect arcs: feast bar top → next-morning weight
+[['2026-12-06','2026-12-07'],['2026-12-13','2026-12-14']].forEach(([a,b])=>{const i=days.indexOf(a),j=days.indexOf(b);const r=food[a];
+ const x1=XC(i),y1=Y(P[2],r[2]*4+r[3]*4+r[4]*9)-18,x2=XC(j),y2=Y(P[0],bca[b][1])+8;
+ h+=`<path d="M${x1},${y1} C${x1+CW*1.4},${y1-120} ${x2+CW*.9},${y2+140} ${x2},${y2}" fill="none" stroke="#B07A1E" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/>`});
+h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B07A1E"/></marker></defs>`+h;
+days.forEach((d,i)=>{h+=`<text x="${XC(i)}" y="${P[2].y0+P[2].h+20}" text-anchor="middle" class="ax">${new Date(d+'T00:00:00Z').getUTCDate()}</text><text x="${XC(i)}" y="${P[2].y0+P[2].h+34}" text-anchor="middle" class="ax2">${wd(d)}</text>`;
+ h+=`<rect class="hit" data-d="${d}" x="${XC(i)-CW/2}" y="16" width="${CW}" height="${P[2].y0+P[2].h+30}"><title>${dd(d)}</title></rect>`});
+svg.innerHTML=h;
+// detail
+let cur='2026-12-06';
+const prevBca=d=>{let best=null;for(const r of D.bca){if(r[0]<d)best=r}return best};
+const nextBca=d=>D.bca.find(r=>r[0]>d)||null;
+function show(d){cur=d;const i=days.indexOf(d);document.getElementById('sel').setAttribute('x',XC(i)-CW/2);
+ const b=bca[d],f=food[d],pb=prevBca(d),nb=nextBca(d);const feast=f&&f[6]==='f',sick=b&&b[7];
+ const c=feast?'var(--amber)':sick?'var(--rose)':'var(--green)';
+ const dl=(v,ref,dec=1)=>ref==null?'':`<em class="${v-ref>0?'up':v-ref<0?'down':''}">${v-ref>0?'+':''}${(v-ref).toFixed(dec)}</em>`;
+ let chips='';
+ if(b)chips+=`<div class="chip"><small>น้ำหนักเช้านี้ · เทียบครั้งก่อน</small><b>${f1(b[1])}</b>${pb?dl(b[1],pb[1]):''}</div><div class="chip"><small>% ไขมัน</small><b>${f1(b[2])}</b>${pb?dl(b[2],pb[2]):''}</div><div class="chip"><small>% กล้ามเนื้อ</small><b>${f1(b[3])}</b>${pb?dl(b[3],pb[3]):''}</div>`;
+ else chips+=`<div class="chip"><small>BCA</small><b style="font-size:15px;color:var(--mute)">ไม่ได้ชั่ง</b></div>`;
+ if(f){const t=f[2]*4+f[3]*4+f[4]*9,pc=[f[2]*4/t,f[3]*4/t,f[4]*9/t].map(x=>Math.round(x*100));
+  chips+=`<div class="chip"><small>แคลอรีทั้งวัน</small><b>${fN(f[1])}</b><em class="${f[1]>1256?'up':''}">${f[1]>1256?'เกิน BMR':''}</em></div><div class="chip"><small>คาร์บ / โปรตีน / ไขมัน (ก.)</small><b style="font-size:17px">${Math.round(f[2])} / ${Math.round(f[3])} / ${Math.round(f[4])}</b>
+  <div class="cpf"><i style="width:${pc[0]}%;background:var(--cC)"></i><i style="width:${pc[1]}%;background:var(--cP)"></i><i style="width:${pc[2]}%;background:var(--cF)"></i></div><span class="cpfl">C ${pc[0]} : P ${pc[1]} : F ${pc[2]} %</span></div>`}
+ const ms=(D.meals[d]||[]).map(x=>`<div class="meal"><b>${x[0]}</b><p>${x[2]}</p><span>${x[1]?fN(x[1]):'–'}</span></div>`).join('');
+ const link=nb&&f?`<div class="link">→ เช้าถัดไปที่ชั่ง (<b>${dd(nb[0])}</b>): น้ำหนัก <b>${f1(nb[1])}</b>${b?` (${nb[1]-b[1]>0?'+':''}${(nb[1]-b[1]).toFixed(1)} จากเช้านี้)`:pb?` (${nb[1]-pb[1]>0?'+':''}${(nb[1]-pb[1]).toFixed(1)} จากครั้งก่อน ${dd(pb[0])})`:''} · % ไขมัน ${f1(nb[2])} · % กล้ามเนื้อ ${f1(nb[3])}</div>`:'';
+ const tag=feast?'<span class="tag" style="background:var(--feast);color:#8A5A12">มื้อพิเศษ</span>':sick?'<span class="tag" style="background:var(--sick);color:var(--rose)">ไม่สบาย</span>':f?'<span class="tag" style="background:#E3EFE8;color:var(--green)">ตามแผน</span>':'';
+ document.getElementById('detail').innerHTML=`<div class="dh"><div><h3>${wd(d)} ${dd(d)} 2569<small>วันที่ ${i+1} ของคอร์ส</small></h3>${tag}</div>
+ <div class="nav"><button class="btn" id="pv" ${i===0?'disabled':''} aria-label="วันก่อนหน้า">‹ ก่อนหน้า</button><button class="btn" id="nx" ${i===days.length-1?'disabled':''} aria-label="วันถัดไป">ถัดไป ›</button></div></div>
+ <div class="chips">${chips}</div>${ms?`<div class="meals">${ms}</div>`:''}<div class="read" style="--c:${c}">${D.notes[d]||''}</div>${link}`;
+ document.getElementById('pv').onclick=()=>show(days[i-1]);document.getElementById('nx').onclick=()=>show(days[i+1]);}
+svg.addEventListener('click',e=>{const t=e.target.closest('.hit');if(t)show(t.dataset.d)});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(b.dataset.go);document.getElementById('chart').scrollIntoView({behavior:'smooth',block:'start'})});
+show(cur);
+</script></body></html>
